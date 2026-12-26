@@ -3018,6 +3018,7 @@
       }
 
       function makeShopItem(item, category) {
+        const shopPrice = item.price * Math.pow(2, playerState.rebirths);
         const card = document.createElement("article");
         card.className = "shop-item";
         if (item.highTier) card.classList.add("high-tier");
@@ -3049,7 +3050,7 @@
         bottom.className = "shop-item-bottom";
         const price = document.createElement("span");
         price.className = "shop-item-price";
-        price.textContent = item.price.toLocaleString() + " points";
+        price.textContent = shopPrice.toLocaleString() + " points";
         const button = document.createElement("button");
         button.className = "shop-buy";
         button.type = "button";
@@ -3081,7 +3082,7 @@
         } else {
           button.textContent = ownedBuff ? "BUY UPGRADE" : "BUY PERK";
         }
-        if (!button.disabled && item.price > playerState.balance) button.disabled = true;
+        if (!button.disabled && shopPrice > playerState.balance) button.disabled = true;
         button.addEventListener("click", () => purchaseItem(item, category));
         bottom.append(price, button);
         card.append(head, description, bottom);
@@ -3120,6 +3121,7 @@
       }
 
       function purchaseItem(item, category) {
+        const shopPrice = item.price * Math.pow(2, playerState.rebirths);
         const isPermanentUpgrade = item.highTier || category === "special";
         if (isPermanentUpgrade && playerState.ownedPermanentUpgrades.includes(item.id)) {
           setShopMessage("You already own " + item.name + ".", false);
@@ -3134,7 +3136,7 @@
             return;
           }
         }
-        if (item.price > playerState.balance) {
+        if (shopPrice > playerState.balance) {
           setShopMessage("Not enough points!", false);
           return;
         }
@@ -3145,7 +3147,7 @@
             return;
           }
         }
-        playerState.balance -= item.price;
+        playerState.balance -= shopPrice;
         if (isPermanentUpgrade) playerState.ownedPermanentUpgrades.push(item.id);
         else if (category === "luck") playerState.activeLuck = { id: item.id, name: item.name, multiplier: item.multiplier, tier: item.tier };
         else if (category === "speed") playerState.activeSpeed = { id: item.id, name: item.name, multiplier: item.multiplier, tier: item.tier };
