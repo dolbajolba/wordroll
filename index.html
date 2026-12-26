@@ -3049,9 +3049,7 @@
           playTone(523, .28, .075);
           window.setTimeout(() => playTone(659, .35, .055), 110);
         }
-        const visibleResults = results.filter((result) =>
-          !popupSkipSettings[result.rarity] || result.badges.length > 0
-        );
+        const visibleResults = results.filter((result) => !popupSkipSettings[result.rarity]);
         if (visibleResults.length) {
           showResults(visibleResults, results.length, results.reduce((sum, result) => sum + result.score, 0));
         }
