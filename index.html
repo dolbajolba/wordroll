@@ -556,6 +556,7 @@
     .shop-tab-count { display: inline-block; min-width: 17px; margin-left: 6px; padding: 2px 5px; border-radius: 9px; background: #8fe6ae; color: #10241a; font-size: 9px; font-weight: 850; }
     .shop-hide-owned { display: flex; align-items: center; gap: 7px; width: max-content; margin: 0 0 12px; color: #a4aabd; cursor: pointer; font-size: 11px; }
     .shop-all-owned { margin: 0; color: #8fe6ae; font-size: 11px; }
+    .rebirth-tokens { margin: 0 0 8px; color: #ffe0a2; font-size: 15px; font-weight: 800; }
     .shop-section-note { margin: 0 0 14px; color: #9298ad; font-size: 11px; line-height: 1.5; }
     .shop-section-heading { margin: 20px 0 10px; color: #d8ccff; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
     .active-upgrade { display: inline-block; margin-top: 7px; color: #85e7af; font-size: 9px; font-weight: 720; }
@@ -1219,7 +1220,7 @@
                 <span id="five-letter-mechanic-description">Then 80% of rolls use five letters; remaining rolls keep the existing 50/50 three-/four-letter split.</span>
               </span>
             </div>
-            <button class="rebirth-button" id="rebirth-button" type="button" disabled>REBIRTH · 500,000 POINTS</button>
+            <button class="rebirth-button" id="rebirth-button" type="button" disabled>REBIRTH · 25,000 POINTS</button>
             <p class="rebirth-note" id="rebirth-note">Resets points, rolls, level/XP, upgrades, badges, and play-time progress. Rebirth bonuses remain permanent.</p>
           </section>
           <div class="stat"><span class="stat-label">Rolls made</span><strong class="stat-value" id="roll-count">0</strong><span class="lucky-countdown" id="lucky-countdown">Lucky spin in 10 rolls</span></div>
@@ -1292,6 +1293,7 @@
         <button class="shop-tab" id="shop-speed-tab" type="button" role="tab" aria-selected="false" aria-controls="shop-speed-panel">ROLL SPEED</button>
         <button class="shop-tab" id="shop-special-tab" type="button" role="tab" aria-selected="false" aria-controls="shop-special-panel">SPECIAL UPGRADES</button>
         <button class="shop-tab" id="shop-upgrades-tab" type="button" role="tab" aria-selected="false" aria-controls="shop-upgrades-panel">PERMANENT UPGRADES</button>
+        <button class="shop-tab" id="shop-rebirth-tab" type="button" role="tab" aria-selected="false" aria-controls="shop-rebirth-panel">REBIRTH SHOP</button>
       </nav>
       <div class="shop-body">
         <p class="shop-message" id="shop-message" role="status" aria-live="polite"></p>
@@ -1316,6 +1318,11 @@
         <section class="shop-panel" id="shop-upgrades-panel" role="tabpanel" aria-labelledby="shop-upgrades-tab" hidden>
           <p class="shop-section-note">Unlock more roll options permanently, one upgrade at a time.</p>
           <div class="shop-grid" id="upgrade-items"></div>
+        </section>
+        <section class="shop-panel" id="shop-rebirth-panel" role="tabpanel" aria-labelledby="shop-rebirth-tab" hidden>
+          <p class="rebirth-tokens" id="rebirth-tokens"></p>
+          <p class="shop-section-note">You get 1 token for every rebirth. Buying here does not lower your rebirth count, and these upgrades stay after you rebirth.</p>
+          <div class="shop-grid" id="rebirth-items"></div>
         </section>
       </div>
     </section>
@@ -1421,7 +1428,15 @@
       const EXPECTED_SEQUENCE_COUNT = 26 ** 4;
       const EXPECTED_TRIPLE_SEQUENCE_COUNT = 26 ** 3;
       const EXPECTED_FIVE_SEQUENCE_COUNT = 30000;
-      const REBIRTH_BASE_COST = 500000;
+      const REBIRTH_BASE_COST = 25000;
+      // Cost growth per rebirth, up to and including each count. It slows down as the shop runs out
+      // of upgrades, but must stay above REBIRTH_POINTS_MULTIPLIER or rebirths get easier again.
+      const REBIRTH_COST_STAGES = [
+        { until: 5, growth: 4 },
+        { until: 13, growth: 6 },
+        { until: 30, growth: 3.4 },
+        { until: Infinity, growth: 2.65 }
+      ];
       const REBIRTH_POINTS_MULTIPLIER = 2.5;
       const MAX_REBIRTHS = 50;
       const TRIPLE_LETTER_UNLOCK_REBIRTHS = 5;
@@ -1455,23 +1470,27 @@
         { key: "legendary", name: "Legendary" },
         { key: "unreal", name: "Unreal" }
       ];
-      const MAX_ROLLS_PER_BATCH = 50;
+      const MAX_ROLLS_PER_BATCH = 55;
+      // Luck upgrades multiply together. Four-letter rolls reach a 100% rare chance at about x74,
+      // so the full set is balanced to end there.
       const LUCK_BUFFS = [
-        { id: "small-luck", name: "Small Luck", price: 100, multiplier: 1.5, tier: 1 },
-        { id: "medium-luck", name: "Medium Luck", price: 500, multiplier: 2, tier: 2 },
-        { id: "big-luck", name: "Big Luck", price: 1500, multiplier: 3, tier: 3 },
-        { id: "mega-luck", name: "Mega Luck", price: 5000, multiplier: 5, tier: 4 },
-        { id: "ultra-luck", name: "Ultra Luck", price: 15000, multiplier: 10, tier: 5 },
-        { id: "divine-luck", name: "Divine Luck", price: 50000, multiplier: 25, tier: 6 },
-        { id: "godly-luck", name: "Godly Luck", price: 150000, multiplier: 50, tier: 7 },
-        { id: "celestial-luck", name: "Celestial Luck", price: 500000, multiplier: 100, tier: 8 }
+        { id: "small-luck", name: "Small Luck", price: 100, multiplier: 1.25, tier: 1 },
+        { id: "medium-luck", name: "Medium Luck", price: 500, multiplier: 1.5, tier: 2 },
+        { id: "big-luck", name: "Big Luck", price: 1500, multiplier: 1.75, tier: 3 },
+        { id: "mega-luck", name: "Mega Luck", price: 5000, multiplier: 2, tier: 4 },
+        { id: "ultra-luck", name: "Ultra Luck", price: 15000, multiplier: 2.5, tier: 5 },
+        { id: "divine-luck", name: "Divine Luck", price: 50000, multiplier: 3, tier: 6 },
+        { id: "godly-luck", name: "Godly Luck", price: 150000, multiplier: 4, tier: 7 },
+        { id: "celestial-luck", name: "Celestial Luck", price: 500000, multiplier: 5, tier: 8 }
       ];
+      // All speed upgrades multiply together. Past about x30 a roll is too short to look any faster,
+      // so the full set is balanced to end there.
       const SPEED_BUFFS = [
         { id: "quick-rolls", name: "Quick Rolls", price: 250, multiplier: 1.5, tier: 1 },
         { id: "fast-rolls", name: "Fast Rolls", price: 1000, multiplier: 2, tier: 2 },
-        { id: "super-rolls", name: "Super Rolls", price: 5000, multiplier: 3, tier: 3 },
-        { id: "hyper-rolls", name: "Hyper Rolls", price: 20000, multiplier: 5, tier: 5 },
-        { id: "instant-rolls", name: "Instant Rolls", price: 100000, multiplier: 10, tier: 8 }
+        { id: "super-rolls", name: "Super Rolls", price: 5000, multiplier: 2.5, tier: 3 },
+        { id: "hyper-rolls", name: "Hyper Rolls", price: 20000, multiplier: 3, tier: 5 },
+        { id: "instant-rolls", name: "Instant Rolls", price: 100000, multiplier: 5, tier: 8 }
       ];
       const MULTI_UPGRADES = [
         { id: "double-roll", name: "Double Roll", price: 2500, rolls: 2, tier: 2 },
@@ -1483,44 +1502,66 @@
         { id: "twenty-five-rolls", name: "Twenty-Five Rolls", price: 2500000000, rolls: 25, tier: 14 }
       ];
       const HIGH_TIER_LUCK = [
-        { id: "astral-fortune", name: "Astral Fortune", price: 1000000, luckMultiplier: 150, tier: 9, highTier: true },
-        { id: "cosmic-fortune", name: "Cosmic Fortune", price: 5000000, luckMultiplier: 250, tier: 10, highTier: true },
-        { id: "eternal-fortune", name: "Eternal Fortune", price: 20000000, luckMultiplier: 500, tier: 11, highTier: true },
-        { id: "omnipotent-fortune", name: "Omnipotent Fortune", price: 75000000, luckMultiplier: 1000, tier: 12, highTier: true },
-        { id: "infinity-fortune", name: "Infinity Fortune", price: 250000000, luckMultiplier: 2500, tier: 13, highTier: true },
-        { id: "absolute-fortune", name: "Absolute Fortune", price: 1000000000, luckMultiplier: 5000, tier: 14, highTier: true },
-        { id: "transcendent-fortune", name: "Transcendent Fortune", price: 5000000000, luckMultiplier: 10000, pointsMultiplier: 2, tier: 15, highTier: true },
-        { id: "primordial-fortune", name: "Primordial Fortune", price: 25000000000, luckMultiplier: 25000, pointsMultiplier: 3, tier: 16, highTier: true },
-        { id: "boundless-fortune", name: "Boundless Fortune", price: 100000000000, luckMultiplier: 100000, pointsMultiplier: 5, tier: 17, highTier: true }
+        { id: "astral-fortune", name: "Astral Fortune", price: 1000000, luckMultiplier: 1.15, tier: 9, highTier: true },
+        { id: "cosmic-fortune", name: "Cosmic Fortune", price: 5000000, luckMultiplier: 1.15, tier: 10, highTier: true },
+        { id: "eternal-fortune", name: "Eternal Fortune", price: 20000000, luckMultiplier: 1.2, tier: 11, highTier: true },
+        { id: "omnipotent-fortune", name: "Omnipotent Fortune", price: 75000000, luckMultiplier: 1.2, tier: 12, highTier: true },
+        { id: "infinity-fortune", name: "Infinity Fortune", price: 250000000, luckMultiplier: 1.2, tier: 13, highTier: true },
+        { id: "absolute-fortune", name: "Absolute Fortune", price: 1000000000, luckMultiplier: 1.25, tier: 14, highTier: true },
+        { id: "transcendent-fortune", name: "Transcendent Fortune", price: 5000000000, luckMultiplier: 1.25, pointsMultiplier: 1.2, tier: 15, highTier: true },
+        { id: "primordial-fortune", name: "Primordial Fortune", price: 25000000000, luckMultiplier: 1.3, pointsMultiplier: 1.25, tier: 16, highTier: true },
+        { id: "boundless-fortune", name: "Boundless Fortune", price: 100000000000, luckMultiplier: 1.3, pointsMultiplier: 1.3, tier: 17, highTier: true }
       ];
       const HIGH_TIER_SPEED = [
-        { id: "sonic-overdrive", name: "Sonic Overdrive", price: 500000, rollSpeedMultiplier: 15, tier: 9, highTier: true },
-        { id: "quantum-acceleration", name: "Quantum Acceleration", price: 2500000, rollSpeedMultiplier: 25, tier: 10, highTier: true },
-        { id: "temporal-mastery", name: "Temporal Mastery", price: 15000000, rollSpeedMultiplier: 50, tier: 11, highTier: true },
-        { id: "infinite-velocity", name: "Infinite Velocity", price: 100000000, rollSpeedMultiplier: 100, tier: 12, highTier: true },
-        { id: "absolute-speed", name: "Absolute Speed", price: 500000000, rollSpeedMultiplier: 250, tier: 13, highTier: true },
-        { id: "lightspeed-engine", name: "Lightspeed Engine", price: 2500000000, rollSpeedMultiplier: 500, pointsMultiplier: 2, tier: 15, highTier: true },
-        { id: "chrono-singularity", name: "Chrono Singularity", price: 15000000000, rollSpeedMultiplier: 1000, pointsMultiplier: 2, tier: 16, highTier: true },
-        { id: "beyond-time", name: "Beyond Time", price: 75000000000, rollSpeedMultiplier: 2500, pointsMultiplier: 3, tier: 17, highTier: true }
+        { id: "sonic-overdrive", name: "Sonic Overdrive", price: 500000, rollSpeedMultiplier: 1.2, tier: 9, highTier: true },
+        { id: "quantum-acceleration", name: "Quantum Acceleration", price: 2500000, rollSpeedMultiplier: 1.25, tier: 10, highTier: true },
+        { id: "temporal-mastery", name: "Temporal Mastery", price: 15000000, rollSpeedMultiplier: 1.3, tier: 11, highTier: true },
+        { id: "infinite-velocity", name: "Infinite Velocity", price: 100000000, rollSpeedMultiplier: 1.4, tier: 12, highTier: true },
+        { id: "absolute-speed", name: "Absolute Speed", price: 500000000, rollSpeedMultiplier: 1.5, tier: 13, highTier: true }
       ];
       const SPECIAL_UPGRADES = [
-        { id: "lucky-coin", name: "Lucky Coin", price: 50000, pointsMultiplier: 2, tier: 4 },
+        { id: "lucky-coin", name: "Lucky Coin", price: 50000, pointsMultiplier: 1.2, tier: 4 },
         { id: "extra-dice", name: "Extra Dice", price: 150000, extraRolls: 1, tier: 6 },
-        { id: "silver-touch", name: "Silver Touch", price: 500000, pointsMultiplier: 2, tier: 8 },
-        { id: "golden-touch", name: "Golden Touch", price: 2000000, pointsMultiplier: 5, tier: 9, highTier: true },
-        { id: "fortune-magnet", name: "Fortune Magnet", price: 10000000, pointsMultiplier: 3, luckMultiplier: 2, tier: 10, highTier: true },
+        { id: "silver-touch", name: "Silver Touch", price: 500000, pointsMultiplier: 1.25, tier: 8 },
+        { id: "golden-touch", name: "Golden Touch", price: 2000000, pointsMultiplier: 1.5, tier: 9, highTier: true },
+        { id: "fortune-magnet", name: "Fortune Magnet", price: 10000000, pointsMultiplier: 1.25, luckMultiplier: 1.1, tier: 10, highTier: true },
         { id: "lucky-echo", name: "Lucky Echo", price: 25000000, extraRolls: 5, tier: 11, highTier: true },
-        { id: "reality-booster", name: "Reality Booster", price: 100000000, luckMultiplier: 10, pointsMultiplier: 5, tier: 12, highTier: true },
-        { id: "divine-catalyst", name: "Divine Catalyst", price: 500000000, luckMultiplier: 25, rollSpeedMultiplier: 10, pointsMultiplier: 3, tier: 13, highTier: true },
-        { id: "universal-blessing", name: "Universal Blessing", price: 2000000000, luckMultiplier: 100, rollSpeedMultiplier: 25, pointsMultiplier: 10, tier: 14, highTier: true },
-        { id: "midas-crown", name: "Midas Crown", price: 5000000000, pointsMultiplier: 10, tier: 15, highTier: true },
+        { id: "reality-booster", name: "Reality Booster", price: 100000000, luckMultiplier: 1.15, pointsMultiplier: 1.3, tier: 12, highTier: true },
+        { id: "divine-catalyst", name: "Divine Catalyst", price: 500000000, luckMultiplier: 1.15, rollSpeedMultiplier: 1.2, pointsMultiplier: 1.3, tier: 13, highTier: true },
+        { id: "universal-blessing", name: "Universal Blessing", price: 2000000000, luckMultiplier: 1.2, rollSpeedMultiplier: 1.25, pointsMultiplier: 1.5, tier: 14, highTier: true },
+        { id: "star-bank", name: "Star Bank", price: 2500000000, pointsMultiplier: 1.25, tier: 15, highTier: true },
+        { id: "midas-crown", name: "Midas Crown", price: 5000000000, pointsMultiplier: 1.5, tier: 15, highTier: true },
         { id: "echo-chamber", name: "Echo Chamber", price: 10000000000, extraRolls: 5, tier: 15, highTier: true },
-        { id: "galactic-treasury", name: "Galactic Treasury", price: 25000000000, pointsMultiplier: 15, tier: 16, highTier: true },
+        { id: "twin-fate", name: "Twin Fate", price: 15000000000, pointsMultiplier: 1.2, extraRolls: 1, tier: 16, highTier: true },
+        { id: "galactic-treasury", name: "Galactic Treasury", price: 25000000000, pointsMultiplier: 1.6, tier: 16, highTier: true },
         { id: "infinite-echo", name: "Infinite Echo", price: 75000000000, extraRolls: 10, tier: 16, highTier: true },
-        { id: "cosmic-dominion", name: "Cosmic Dominion", price: 150000000000, luckMultiplier: 250, rollSpeedMultiplier: 50, pointsMultiplier: 20, tier: 17, highTier: true },
-        { id: "wordroll-ascension", name: "Wordroll Ascension", price: 500000000000, luckMultiplier: 1000, rollSpeedMultiplier: 100, pointsMultiplier: 50, tier: 17, highTier: true }
+        { id: "crystal-vault", name: "Crystal Vault", price: 75000000000, pointsMultiplier: 1.4, tier: 17, highTier: true },
+        { id: "cosmic-dominion", name: "Cosmic Dominion", price: 150000000000, luckMultiplier: 1.2, pointsMultiplier: 1.6, tier: 17, highTier: true },
+        { id: "wordroll-ascension", name: "Wordroll Ascension", price: 500000000000, luckMultiplier: 1.25, pointsMultiplier: 2, tier: 17, highTier: true }
       ];
+      // Removed speed upgrades: saves that own one get the upgrade that replaced it.
+      const REPLACED_UPGRADES = {
+        "lightspeed-engine": "star-bank",
+        "chrono-singularity": "twin-fate",
+        "beyond-time": "crystal-vault"
+      };
       const PERMANENT_UPGRADE_ITEMS = [...HIGH_TIER_LUCK, ...HIGH_TIER_SPEED, ...SPECIAL_UPGRADES];
+      // Bought with rebirth tokens (one per rebirth) and never lost on rebirth. All of them cost MAX_REBIRTHS tokens.
+      const REBIRTH_SHOP_ITEMS = [
+        { id: "rebirth-spark", name: "Rebirth Spark", tokens: 1, pointsMultiplier: 1.1, tier: 1 },
+        { id: "rebirth-quick-hands", name: "Quick Hands", tokens: 1, rollSpeedMultiplier: 1.1, tier: 1 },
+        { id: "rebirth-lucky-charm", name: "Lucky Charm", tokens: 2, luckMultiplier: 1.15, tier: 2 },
+        { id: "rebirth-head-start", name: "Head Start", tokens: 2, headStart: 0.05, tier: 2 },
+        { id: "rebirth-auto-keeper", name: "Auto Keeper", tokens: 3, keepsAutoSpin: true, tier: 3 },
+        { id: "rebirth-ember", name: "Rebirth Ember", tokens: 3, pointsMultiplier: 1.25, tier: 3 },
+        { id: "rebirth-spare-die", name: "Spare Die", tokens: 3, extraRolls: 1, tier: 4 },
+        { id: "rebirth-swift-soul", name: "Swift Soul", tokens: 4, rollSpeedMultiplier: 1.2, tier: 5 },
+        { id: "rebirth-star-sign", name: "Star Sign", tokens: 5, luckMultiplier: 1.25, tier: 6 },
+        { id: "rebirth-flame", name: "Rebirth Flame", tokens: 5, pointsMultiplier: 1.25, tier: 7 },
+        { id: "rebirth-inferno", name: "Rebirth Inferno", tokens: 6, pointsMultiplier: 1.5, tier: 10, glow: true },
+        { id: "rebirth-twin-dice", name: "Twin Dice", tokens: 7, extraRolls: 2, tier: 13, glow: true },
+        { id: "rebirth-double-points", name: "Double Points", tokens: 8, pointsMultiplier: 2, tier: 14, glow: true }
+      ];
       const WORLD_EVENTS = [
         { id: "lucky-breeze", name: "Lucky Breeze", rarity: "Common", durationMs: 60000, effects: { luckMultiplier: 1.25, rollSpeedMultiplier: 1, pointsMultiplier: 1, extraRolls: 0 } },
         { id: "rapid-winds", name: "Rapid Winds", rarity: "Common", durationMs: 60000, effects: { luckMultiplier: 1, rollSpeedMultiplier: 1.25, pointsMultiplier: 1, extraRolls: 0 } },
@@ -1946,8 +1987,12 @@
         }
       }
 
+      function isAutoSpinUnlocked() {
+        return playerState.totalRolls >= AUTO_SPIN_UNLOCK_ROLLS || ownedRebirthItems().some((item) => item.keepsAutoSpin);
+      }
+
       function renderAutoSpinControls() {
-        const unlocked = playerState.totalRolls >= AUTO_SPIN_UNLOCK_ROLLS;
+        const unlocked = isAutoSpinUnlocked();
         const autoButton = document.getElementById("auto-spin-button");
         const settingsButton = document.getElementById("auto-settings-button");
         const unlockNote = document.getElementById("auto-unlock-note");
@@ -1982,7 +2027,7 @@
       }
 
       function openAutoSettings() {
-        if (playerState.totalRolls < AUTO_SPIN_UNLOCK_ROLLS) return;
+        if (!isAutoSpinUnlocked()) return;
         renderPopupSkipOptions();
         document.getElementById("auto-settings-overlay").hidden = false;
         document.getElementById("auto-settings-close").focus();
@@ -2004,6 +2049,7 @@
           selectedRolls: 1,
           rebirths: 0,
           ownedPermanentUpgrades: [],
+          rebirthUpgrades: [],
           activeLuck: null,
           activeSpeed: null,
           playLuckBuff: null,
@@ -2065,8 +2111,11 @@
             rebirths: Number.isSafeInteger(saved.rebirths) && saved.rebirths >= 0
               ? Math.min(saved.rebirths, MAX_REBIRTHS)
               : 0,
+            rebirthUpgrades: Array.isArray(saved.rebirthUpgrades)
+              ? REBIRTH_SHOP_ITEMS.filter((item) => saved.rebirthUpgrades.includes(item.id)).map((item) => item.id)
+              : [],
             ownedPermanentUpgrades: Array.isArray(saved.ownedPermanentUpgrades)
-              ? Array.from(new Set(saved.ownedPermanentUpgrades.filter((id) =>
+              ? Array.from(new Set(saved.ownedPermanentUpgrades.map((id) => REPLACED_UPGRADES[id] || id).filter((id) =>
                 typeof id === "string" && PERMANENT_UPGRADE_ITEMS.some((item) => item.id === id)
               )))
               : [],
@@ -2934,6 +2983,17 @@
         return Math.pow(REBIRTH_POINTS_MULTIPLIER, playerState.rebirths);
       }
 
+      function getRebirthCost(rebirths) {
+        let cost = REBIRTH_BASE_COST;
+        let reached = 0;
+        for (const stage of REBIRTH_COST_STAGES) {
+          if (rebirths <= reached) break;
+          cost *= Math.pow(stage.growth, Math.min(rebirths, stage.until) - reached);
+          reached = stage.until;
+        }
+        return Math.round(cost);
+      }
+
       function renderRebirthControls() {
         const button = document.getElementById("rebirth-button");
         const note = document.getElementById("rebirth-note");
@@ -2972,7 +3032,7 @@
           note.textContent = "You have reached the maximum of " + MAX_REBIRTHS + " rebirths.";
           return;
         }
-        const cost = REBIRTH_BASE_COST * Math.pow(2, playerState.rebirths);
+        const cost = getRebirthCost(playerState.rebirths);
         button.disabled = playerState.balance < cost || rollButton.disabled;
         button.textContent = "REBIRTH · " + formatPoints(cost);
         note.textContent = playerState.balance < cost
@@ -2983,18 +3043,25 @@
 
       function performRebirth() {
         if (rollButton.disabled || !overlay.hidden || playerState.rebirths >= MAX_REBIRTHS) return;
-        const cost = REBIRTH_BASE_COST * Math.pow(2, playerState.rebirths);
+        const cost = getRebirthCost(playerState.rebirths);
         if (playerState.balance < cost) return;
         const nextRebirthCount = playerState.rebirths + 1;
         const nextMultiplier = Math.pow(REBIRTH_POINTS_MULTIPLIER, nextRebirthCount);
         const confirmation = "Rebirth " + nextRebirthCount + " of " + MAX_REBIRTHS + " for " +
           formatPoints(cost) + "? This resets your points, rolls, level/XP, upgrades, badges, and play-time progress. " +
-          "Your permanent points multiplier becomes " + formatMultiplier(nextMultiplier) + ".";
+          "Your permanent points multiplier becomes " + formatMultiplier(nextMultiplier) + ". " +
+          "You also get 1 token for the Rebirth Shop, and everything bought there stays.";
         if (!window.confirm(confirmation)) return;
 
         archiveAndClearRolls();
+        const keptRebirthUpgrades = playerState.rebirthUpgrades;
         playerState = defaultPlayerState();
         playerState.rebirths = nextRebirthCount;
+        playerState.rebirthUpgrades = keptRebirthUpgrades;
+        const headStart = ownedRebirthItems().find((item) => item.headStart);
+        if (headStart && nextRebirthCount < MAX_REBIRTHS) {
+          playerState.balance = Math.floor(getRebirthCost(nextRebirthCount) * headStart.headStart);
+        }
         discoveredBadges = new Set();
         playtimeState = { seconds: 0, claimed: {} };
         autoSpinEnabled = false;
@@ -3102,7 +3169,7 @@
 
       function formatNumber(value) {
         if (value < 1e6) return value.toLocaleString("en-US");
-        const suffixes = ["M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+        const suffixes = ["M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td"];
         let index = 0;
         while (index < suffixes.length - 1 && value >= Math.pow(10, 9 + index * 3)) index++;
         const unit = Math.pow(10, 6 + index * 3);
@@ -3137,7 +3204,7 @@
         const luckParts = [];
         if (permanentLuck) luckParts.push(permanentLuck.name + " ×" + permanentLuck.multiplier);
         if (permanentPlayLuck > 1) luckParts.push("Play-time ×" + Number(permanentPlayLuck.toFixed(2)));
-        if (permanentEffects.luckMultiplier > 1) luckParts.push("High-tier " + formatMultiplier(permanentEffects.luckMultiplier));
+        if (permanentEffects.luckMultiplier > 1) luckParts.push("Upgrades " + formatMultiplier(permanentEffects.luckMultiplier));
         if (temporaryLuck) luckParts.push(temporaryLuck.name + " ×" + temporaryLuck.multiplier);
         luckElement.hidden = luckParts.length === 0;
         if (luckParts.length) {
@@ -3154,7 +3221,7 @@
 
         const speedParts = [];
         if (playerState.activeSpeed) speedParts.push(playerState.activeSpeed.name + " ×" + playerState.activeSpeed.multiplier);
-        if (permanentEffects.rollSpeedMultiplier > 1) speedParts.push("High-tier " + formatMultiplier(permanentEffects.rollSpeedMultiplier));
+        if (permanentEffects.rollSpeedMultiplier > 1) speedParts.push("Upgrades " + formatMultiplier(permanentEffects.rollSpeedMultiplier));
         if (temporarySpeed) speedParts.push(temporarySpeed.name + " ×" + temporarySpeed.multiplier);
         speedElement.hidden = speedParts.length === 0;
         if (speedParts.length) {
@@ -3211,8 +3278,8 @@
 
       function getPermanentUpgradeEffects() {
         const effects = { luckMultiplier: 1, rollSpeedMultiplier: 1, pointsMultiplier: 1, extraRolls: 0 };
-        const owned = new Set(playerState.ownedPermanentUpgrades || []);
-        PERMANENT_UPGRADE_ITEMS.forEach((item) => {
+        const owned = new Set([...playerState.ownedPermanentUpgrades, ...playerState.rebirthUpgrades]);
+        [...PERMANENT_UPGRADE_ITEMS, ...REBIRTH_SHOP_ITEMS].forEach((item) => {
           if (!owned.has(item.id)) return;
           effects.luckMultiplier *= item.luckMultiplier || 1;
           effects.rollSpeedMultiplier *= item.rollSpeedMultiplier || 1;
@@ -3549,7 +3616,78 @@
         return currentIndex < 0 ? catalog[0] || null : catalog[currentIndex + 1] || null;
       }
 
+      function ownedRebirthItems() {
+        return REBIRTH_SHOP_ITEMS.filter((item) => playerState.rebirthUpgrades.includes(item.id));
+      }
+
+      function getRebirthTokens() {
+        return playerState.rebirths - ownedRebirthItems().reduce((sum, item) => sum + item.tokens, 0);
+      }
+
+      function formatTokens(tokens) {
+        return tokens + (tokens === 1 ? " token" : " tokens");
+      }
+
+      function describeRebirthItem(item) {
+        if (item.headStart) return "Start every rebirth with " + item.headStart * 100 + "% of the points for the next one";
+        if (item.keepsAutoSpin) return "Auto-spin is always unlocked, without the 500 rolls";
+        if (item.extraRolls) return "+" + item.extraRolls + (item.extraRolls === 1 ? " roll" : " rolls") + " per click";
+        if (item.luckMultiplier) return formatMultiplier(item.luckMultiplier) + " Luck";
+        if (item.rollSpeedMultiplier) return formatMultiplier(item.rollSpeedMultiplier) + " Roll Speed";
+        return formatMultiplier(item.pointsMultiplier) + " Points Gain";
+      }
+
+      function makeRebirthShopItem(item) {
+        const owned = playerState.rebirthUpgrades.includes(item.id);
+        const tokens = getRebirthTokens();
+        const affordable = !owned && tokens >= item.tokens;
+        const card = document.createElement("article");
+        card.className = "shop-item";
+        card.dataset.tier = String(item.tier);
+        card.dataset.itemId = item.id;
+        card.classList.toggle("high-tier", Boolean(item.glow));
+        card.classList.toggle("affordable", affordable);
+        card.classList.toggle("owned", owned);
+        const title = document.createElement("h3");
+        title.textContent = item.name;
+        const description = document.createElement("p");
+        description.className = "shop-item-desc";
+        description.textContent = describeRebirthItem(item) + " · Stays after rebirth";
+        const bottom = document.createElement("div");
+        bottom.className = "shop-item-bottom";
+        const price = document.createElement("span");
+        price.className = "shop-item-price";
+        price.textContent = formatTokens(item.tokens);
+        const button = document.createElement("button");
+        button.className = "shop-buy";
+        button.type = "button";
+        button.disabled = !affordable;
+        button.textContent = owned ? "OWNED" : "BUY";
+        button.addEventListener("click", () => purchaseRebirthItem(item));
+        bottom.append(price, button);
+        card.append(title, description, bottom);
+        if (!owned && !affordable) {
+          const missing = document.createElement("p");
+          missing.className = "shop-missing";
+          missing.textContent = "Need " + formatTokens(item.tokens - tokens) + " more";
+          card.append(missing);
+        }
+        return card;
+      }
+
+      function purchaseRebirthItem(item) {
+        if (playerState.rebirthUpgrades.includes(item.id) || getRebirthTokens() < item.tokens) return;
+        playerState.rebirthUpgrades.push(item.id);
+        savePlayerState();
+        renderStats();
+        renderActiveBuffs();
+        renderRollPreview();
+        renderShop();
+        setShopMessage(item.name + " is yours for good. It stays after every rebirth.", true);
+      }
+
       function renderShop() {
+        document.getElementById("rebirth-tokens").textContent = "You have " + formatTokens(getRebirthTokens());
         document.getElementById("shop-balance").textContent = formatPoints(playerState.balance);
         const hideOwned = document.getElementById("shop-hide-owned").checked;
         const affordableCounts = {};
@@ -3559,11 +3697,14 @@
           { items: SPEED_BUFFS, id: "speed-items", category: "speed" },
           { items: HIGH_TIER_SPEED, id: "high-tier-speed-items", category: "speed" },
           { items: SPECIAL_UPGRADES, id: "special-items", category: "special" },
-          { items: MULTI_UPGRADES, id: "upgrade-items", category: "upgrade" }
+          { items: MULTI_UPGRADES, id: "upgrade-items", category: "upgrade" },
+          { items: REBIRTH_SHOP_ITEMS, id: "rebirth-items", category: "rebirth" }
         ];
         definitions.forEach((definition) => {
           const container = document.getElementById(definition.id);
-          const cards = definition.items.map((item) => makeShopItem(item, definition.category));
+          const cards = definition.items.map((item) => definition.category === "rebirth"
+            ? makeRebirthShopItem(item)
+            : makeShopItem(item, definition.category));
           affordableCounts[definition.category] = (affordableCounts[definition.category] || 0) +
             cards.filter((card) => card.classList.contains("affordable")).length;
           const visibleCards = hideOwned ? cards.filter((card) => !card.classList.contains("owned")) : cards;
@@ -3575,7 +3716,7 @@
           }
           container.replaceChildren(...visibleCards);
         });
-        Object.entries({ luck: "luck", speed: "speed", special: "special", upgrade: "upgrades" }).forEach(([category, tabName]) => {
+        Object.entries({ luck: "luck", speed: "speed", special: "special", upgrade: "upgrades", rebirth: "rebirth" }).forEach(([category, tabName]) => {
           const tab = document.getElementById("shop-" + tabName + "-tab");
           tab.querySelector(".shop-tab-count")?.remove();
           if (!affordableCounts[category]) return;
@@ -3653,7 +3794,7 @@
       }
 
       function selectShopCategory(category) {
-        ["luck", "speed", "special", "upgrades"].forEach((name) => {
+        ["luck", "speed", "special", "upgrades", "rebirth"].forEach((name) => {
           const selected = name === category;
           document.getElementById("shop-" + name + "-tab").setAttribute("aria-selected", String(selected));
           document.getElementById("shop-" + name + "-panel").hidden = !selected;
@@ -4010,7 +4151,7 @@
         if (autoSpinLoopRunning) return;
         autoSpinLoopRunning = true;
         try {
-          while (autoSpinEnabled && playerState.totalRolls >= AUTO_SPIN_UNLOCK_ROLLS) {
+          while (autoSpinEnabled && isAutoSpinUnlocked()) {
             while (rollButton.disabled && autoSpinEnabled) await waitDuringRoll(100);
             if (!autoSpinEnabled) break;
             await roll();
@@ -4037,7 +4178,7 @@
       }
 
       function toggleAutoSpin() {
-        if (playerState.totalRolls < AUTO_SPIN_UNLOCK_ROLLS) return;
+        if (!isAutoSpinUnlocked()) return;
         if (autoSpinEnabled) {
           stopAutoSpin();
           return;
@@ -4147,6 +4288,7 @@
       document.getElementById("shop-speed-tab").addEventListener("click", () => selectShopCategory("speed"));
       document.getElementById("shop-special-tab").addEventListener("click", () => selectShopCategory("special"));
       document.getElementById("shop-upgrades-tab").addEventListener("click", () => selectShopCategory("upgrades"));
+      document.getElementById("shop-rebirth-tab").addEventListener("click", () => selectShopCategory("rebirth"));
       document.getElementById("close-button").addEventListener("click", closeResult);
       document.getElementById("result-stop-auto").addEventListener("click", () => {
         stopAutoSpin();
