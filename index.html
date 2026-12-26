@@ -97,6 +97,7 @@
     .shop-open:hover { transform: translateY(-2px); filter: brightness(1.12); box-shadow: 0 0 25px rgba(151,119,255,.42); }
     .shop-open:disabled { cursor: wait; opacity: .58; }
     .reset-progress-open { min-height: 39px; padding: 0 10px; border: 1px solid rgba(255,123,136,.34); border-radius: 11px; background: rgba(255,92,112,.08); color: #ffc0c7; cursor: pointer; font-size: 8px; font-weight: 850; letter-spacing: .06em; white-space: nowrap; }
+    .danger-zone { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 48px 0 24px; padding: 16px 84px 0; border-top: 1px solid rgba(255,123,136,.18); color: var(--muted); font-size: 11px; }
     .reset-progress-open:hover { border-color: rgba(255,123,136,.68); background: rgba(255,92,112,.14); }
 
     .music-player { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding: 12px 15px; border: 1px solid rgba(155,122,255,.2); border-radius: 14px; background: linear-gradient(110deg,rgba(24,28,44,.88),rgba(14,17,28,.82)); box-shadow: inset 0 1px rgba(255,255,255,.025); }
@@ -224,6 +225,8 @@
       font-size: 11px;
       letter-spacing: .04em;
     }
+    /* Keeps its space while hidden so lucky spins do not move the page. */
+    .lucky-banner[hidden] { display: flex !important; visibility: hidden; }
     .lucky-banner strong { font-size: 10px; letter-spacing: .12em; }
     .result-lucky {
       width: fit-content;
@@ -251,18 +254,22 @@
     }
     .letter-tray.three-letter-roll { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .letter-tray.five-letter-roll { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .batch-roll-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 9px; max-height: 390px; overflow-y: auto; margin: 30px 0 22px; padding: 11px; border: 1px solid rgba(190,197,226,.11); border-radius: 15px; background: rgba(7,9,15,.55); }
+    .batch-roll-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 9px; margin: 30px 0 22px; padding: 11px; border: 1px solid rgba(190,197,226,.11); border-radius: 15px; background: rgba(7,9,15,.55); }
     .batch-roll-card { min-width: 0; padding: 9px; border: 1px solid rgba(190,197,226,.12); border-radius: 11px; background: rgba(19,22,34,.86); }
     .batch-roll-label { margin-bottom: 7px; color: #a9aec3; font-size: 8px; font-weight: 780; letter-spacing: .12em; }
     .batch-roll-letters { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
-    .batch-letter { display: grid; min-width: 0; aspect-ratio: 1 / 1; place-items: center; border: 1px solid rgba(180,161,255,.25); border-radius: 8px; background: linear-gradient(145deg,rgba(66,54,105,.42),rgba(25,28,43,.85)); box-shadow: inset 0 1px rgba(255,255,255,.035); color: #e8e1ff; font-size: 20px; font-weight: 780; user-select: none; }
+    .batch-letter { display: grid; min-width: 0; height: 36px; place-items: center; border: 1px solid rgba(180,161,255,.25); border-radius: 8px; background: linear-gradient(145deg,rgba(66,54,105,.42),rgba(25,28,43,.85)); box-shadow: inset 0 1px rgba(255,255,255,.035); color: #e8e1ff; font-size: 20px; font-weight: 780; user-select: none; }
+    .batch-roll-grid.compact { grid-template-columns: repeat(auto-fill,minmax(118px,1fr)); gap: 6px; }
+    .batch-roll-grid.compact .batch-roll-card { padding: 6px; }
+    .batch-roll-grid.compact .batch-roll-label { overflow: hidden; margin-bottom: 4px; font-size: 7px; letter-spacing: .06em; white-space: nowrap; }
+    .batch-roll-grid.compact .batch-roll-letters { gap: 3px; }
+    .batch-roll-grid.compact .batch-letter { height: 26px; font-size: 14px; }
     .batch-letter.rolling { animation: tumble .19s ease-in-out infinite alternate; color: var(--cyan); }
     .batch-letter.revealed { animation: pop-in .32s cubic-bezier(.15,.85,.3,1.35) both; }
     .letter {
       display: grid;
-      aspect-ratio: 1 / 1;
+      height: clamp(74px, 15vw, 160px);
       place-items: center;
-      min-height: 74px;
       border: 1px solid rgba(180, 161, 255, .25);
       border-radius: 13px;
       background: linear-gradient(145deg, rgba(66, 54, 105, .42), rgba(25, 28, 43, .85));
@@ -296,6 +303,7 @@
     .auto-button, .auto-settings-button { min-height: 34px; padding: 0 11px; border: 1px solid rgba(155,122,255,.32); border-radius: 9px; background: rgba(121,92,206,.12); box-shadow: 0 0 12px rgba(151,119,255,.09); color: #d8ccff; cursor: pointer; font-size: 9px; font-weight: 790; letter-spacing: .08em; transition: transform .18s,box-shadow .18s,filter .18s; }
     .auto-button:hover:not(:disabled), .auto-settings-button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.14); box-shadow: 0 0 18px rgba(151,119,255,.25); }
     .auto-button:disabled, .auto-settings-button:disabled { cursor: not-allowed; opacity: .48; }
+    .result-stop-auto { position: relative; z-index: 1; display: block; margin: 12px auto 0; padding: 7px 12px; border: 0; background: transparent; color: #ffc1cf; cursor: pointer; font-size: 12px; text-decoration: underline; }
     .auto-button[aria-pressed="true"] { border-color: rgba(255,135,157,.5); background: rgba(176,65,99,.17); color: #ffc1cf; }
     .auto-unlock-note { color: #858ca2; font-size: 9px; text-align: right; }
     body.world-event-echoing-fate .roll-button { position: relative; }
@@ -522,6 +530,9 @@
     .shop-item[data-tier="12"] { --item-accent: #ff91d1; }
     .shop-item[data-tier="13"] { --item-accent: #ffd978; }
     .shop-item[data-tier="14"] { --item-accent: #fff3bd; }
+    .shop-item[data-tier="15"] { --item-accent: #ff9d7a; }
+    .shop-item[data-tier="16"] { --item-accent: #7affc4; }
+    .shop-item[data-tier="17"] { --item-accent: #ff6f91; }
     .shop-item.high-tier { border-color: color-mix(in srgb, var(--item-accent) 46%, transparent); background: linear-gradient(135deg,color-mix(in srgb, var(--item-accent) 12%, #171a29),rgba(17,19,29,.96) 58%,color-mix(in srgb, var(--item-accent) 9%, #171a29)); box-shadow: inset 0 0 22px color-mix(in srgb, var(--item-accent) 8%, transparent),0 0 16px color-mix(in srgb, var(--item-accent) 12%, transparent); }
     .shop-item.high-tier::after { position: absolute; inset: 0; background-image: radial-gradient(circle,rgba(255,255,255,.62) 1px,transparent 1.8px),radial-gradient(circle,color-mix(in srgb, var(--item-accent) 72%, white) 1px,transparent 2px); background-position: 0 0,18px 22px; background-size: 43px 47px,59px 61px; content: ""; opacity: .35; pointer-events: none; animation: high-tier-particles 8s linear infinite; }
     .shop-item.high-tier > * { position: relative; z-index: 1; }
@@ -537,6 +548,14 @@
     .shop-buy { min-height: 34px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--item-accent,#9b7aff) 52%, transparent); border-radius: 9px; background: color-mix(in srgb, var(--item-accent,#9b7aff) 18%, #151725); box-shadow: 0 0 12px color-mix(in srgb, var(--item-accent,#9b7aff) 12%, transparent); color: #f3efff; cursor: pointer; font-size: 10px; font-weight: 760; transition: transform .16s, filter .16s, box-shadow .16s; }
     .shop-buy:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.18); box-shadow: 0 0 19px color-mix(in srgb, var(--item-accent,#9b7aff) 28%, transparent); }
     .shop-buy:disabled { cursor: default; opacity: .48; }
+    .shop-item.affordable { border-color: color-mix(in srgb, var(--item-accent,#9b7aff) 62%, transparent); }
+    .shop-item.owned { opacity: .68; }
+    .shop-progress { height: 4px; margin-top: 11px; overflow: hidden; border-radius: 4px; background: rgba(190,197,226,.12); }
+    .shop-progress span { display: block; height: 100%; border-radius: inherit; background: var(--item-accent,#9b7aff); }
+    .shop-missing { margin: 6px 0 0; color: #9298ad; font-size: 10px; }
+    .shop-tab-count { display: inline-block; min-width: 17px; margin-left: 6px; padding: 2px 5px; border-radius: 9px; background: #8fe6ae; color: #10241a; font-size: 9px; font-weight: 850; }
+    .shop-hide-owned { display: flex; align-items: center; gap: 7px; width: max-content; margin: 0 0 12px; color: #a4aabd; cursor: pointer; font-size: 11px; }
+    .shop-all-owned { margin: 0; color: #8fe6ae; font-size: 11px; }
     .shop-section-note { margin: 0 0 14px; color: #9298ad; font-size: 11px; line-height: 1.5; }
     .shop-section-heading { margin: 20px 0 10px; color: #d8ccff; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
     .active-upgrade { display: inline-block; margin-top: 7px; color: #85e7af; font-size: 9px; font-weight: 720; }
@@ -994,10 +1013,11 @@
       .game-card { padding: 20px 16px; }
       .letter-tray { gap: 8px; margin: 24px 0 18px; padding: 10px; }
       .batch-roll-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin: 24px 0 18px; padding: 8px; }
+      .batch-roll-grid.compact { grid-template-columns: repeat(3,minmax(0,1fr)); }
       .batch-roll-card { padding: 7px; }
       .batch-roll-letters { gap: 4px; }
       .batch-letter { border-radius: 6px; font-size: 16px; }
-      .letter { min-height: 58px; border-radius: 10px; }
+      .letter { border-radius: 10px; }
       .game-actions { align-items: stretch; flex-direction: column; }
       .roll-controls { width: 100%; }
       .roll-control-group { width: 100%; }
@@ -1054,7 +1074,6 @@
         <span class="top-balance" id="top-balance">0 points</span>
         <button class="backup-open" id="backup-open" type="button" aria-haspopup="dialog" aria-controls="backup-overlay">BACKUP</button>
         <button class="shop-open" id="shop-open" type="button" aria-haspopup="dialog" aria-controls="shop-overlay">SHOP</button>
-        <button class="reset-progress-open" id="reset-progress-open" type="button" aria-label="Reset all progress and rebirths" title="Reset all progress and rebirths">RESET ALL PROGRESS</button>
       </div>
     </header>
 
@@ -1183,7 +1202,7 @@
           <section class="rebirth-card" aria-label="Rebirth progression">
             <div class="rebirth-head">
               <span class="stat-label">REBIRTH</span>
-              <strong class="rebirth-count" id="rebirth-count">0 / 20</strong>
+              <strong class="rebirth-count" id="rebirth-count">0 / 50</strong>
             </div>
             <p class="rebirth-multiplier" id="rebirth-multiplier">Points multiplier ×1</p>
             <div class="rebirth-mechanic" id="three-letter-mechanic" aria-live="polite">
@@ -1248,6 +1267,10 @@
       </section>
       <div class="index-list" id="index-list" aria-label="All combinations"></div>
     </section>
+    <footer class="danger-zone">
+      <span>Danger zone: this deletes everything, including rebirths.</span>
+      <button class="reset-progress-open" id="reset-progress-open" type="button" aria-label="Reset all progress and rebirths" title="Reset all progress and rebirths">RESET ALL PROGRESS</button>
+    </footer>
     <footer class="footer">A fresh roll is always one click away.</footer>
   </main>
 
@@ -1272,6 +1295,7 @@
       </nav>
       <div class="shop-body">
         <p class="shop-message" id="shop-message" role="status" aria-live="polite"></p>
+        <label class="shop-hide-owned"><input id="shop-hide-owned" type="checkbox"> Hide owned items</label>
         <section class="shop-panel" id="shop-luck-panel" role="tabpanel" aria-labelledby="shop-luck-tab">
           <p class="shop-section-note">Luck perks are permanent. Buying a higher tier replaces your current luck perk.</p>
           <div class="shop-grid" id="luck-items"></div>
@@ -1286,7 +1310,7 @@
         </section>
         <section class="shop-panel" id="shop-special-panel" role="tabpanel" aria-labelledby="shop-special-tab" hidden>
           <p class="shop-section-note">Permanent effects stack with your other upgrades and stay active after every refresh.</p>
-          <h3 class="shop-section-heading">HIGH TIER · SPECIAL UPGRADES</h3>
+          <h3 class="shop-section-heading">SPECIAL UPGRADES</h3>
           <div class="shop-grid" id="special-items"></div>
         </section>
         <section class="shop-panel" id="shop-upgrades-panel" role="tabpanel" aria-labelledby="shop-upgrades-tab" hidden>
@@ -1316,6 +1340,7 @@
       <div class="multi-results" id="multi-results" hidden></div>
       <div class="score-badge"><strong id="result-score">0</strong><span id="result-score-label">points</span></div>
       <button class="close-button" id="close-button" type="button">CLOSE</button>
+      <button class="result-stop-auto" id="result-stop-auto" type="button" hidden>Stop auto-spin</button>
     </section>
   </div>
 
@@ -1345,30 +1370,30 @@
     <span class="playtime-badge" id="playtime-badge" hidden>0</span>
   </button>
 
+  <div class="overlay backup-overlay" id="backup-overlay" hidden>
+    <section class="backup-window" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+      <header class="playtime-head">
+        <div>
+          <h2 id="backup-title">Progress backup</h2>
+        </div>
+        <button class="shop-close" id="backup-close" type="button" aria-label="Close progress backup">×</button>
+      </header>
+      <p class="backup-note">Progress is saved in this browser and normally survives site updates at the same address. Download a backup to move progress to another device or restore it if browser data is cleared.</p>
+      <div class="backup-actions">
+        <button class="backup-action" id="backup-download" type="button">DOWNLOAD BACKUP</button>
+        <button class="backup-action" id="backup-restore" type="button">RESTORE FROM FILE</button>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="backup-status" id="backup-status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
   <div class="overlay playtime-overlay" id="playtime-overlay" hidden>
     <section class="playtime-window" role="dialog" aria-modal="true" aria-labelledby="playtime-title">
       <header class="playtime-head">
         <div>
           <h2 id="playtime-title">Play-time rewards</h2>
           <p id="playtime-status">Rewards are claimed only when you choose.</p>
-        </div>
-
-        <div class="overlay backup-overlay" id="backup-overlay" hidden>
-          <section class="backup-window" role="dialog" aria-modal="true" aria-labelledby="backup-title">
-            <header class="playtime-head">
-              <div>
-                <h2 id="backup-title">Progress backup</h2>
-              </div>
-              <button class="shop-close" id="backup-close" type="button" aria-label="Close progress backup">×</button>
-            </header>
-            <p class="backup-note">Progress is saved in this browser and normally survives site updates at the same address. Download a backup to move progress to another device or restore it if browser data is cleared.</p>
-            <div class="backup-actions">
-              <button class="backup-action" id="backup-download" type="button">DOWNLOAD BACKUP</button>
-              <button class="backup-action" id="backup-restore" type="button">RESTORE FROM FILE</button>
-              <input id="backup-file" type="file" accept=".json,application/json" hidden>
-            </div>
-            <p class="backup-status" id="backup-status" role="status" aria-live="polite"></p>
-          </section>
         </div>
         <button class="shop-close" id="playtime-close" type="button" aria-label="Close play-time rewards">×</button>
       </header>
@@ -1384,6 +1409,7 @@
     (() => {
       const STORAGE_KEY = "wordroll.rolls.v1";
       const DISCOVERED_WORDS_KEY = "wordroll.discovered.v1";
+      const WORD_STATS_KEY = "wordroll.word-stats.v1";
       const PLAYER_KEY = "wordroll.player.v1";
       const WORLD_EVENT_KEY = "wordroll.world-event.v1";
       const POPUP_SKIP_KEY = "wordroll.popup-settings.v1";
@@ -1397,7 +1423,7 @@
       const EXPECTED_FIVE_SEQUENCE_COUNT = 30000;
       const REBIRTH_BASE_COST = 500000;
       const REBIRTH_POINTS_MULTIPLIER = 2.5;
-      const MAX_REBIRTHS = 20;
+      const MAX_REBIRTHS = 50;
       const TRIPLE_LETTER_UNLOCK_REBIRTHS = 5;
       const FIVE_LETTER_UNLOCK_REBIRTHS = 13;
       const RARE_DROP_MIN_POINTS = 3;
@@ -1412,7 +1438,7 @@
       const FOUNDER_WORDS = new Set(["word", "abc", "start"]);
       const FIVE_LETTER_SECRET_WORDS = ["dolba", "kutas", "bytom", "kakol", "nitka", "romek"];
       const RARITY_ORDER = { common: 1, uncommon: 2, rare: 3, legendary: 4, unreal: 5, secret: 6, founder: 7 };
-      const ROLL_OPTIONS = [1, 2, 3, 5, 10];
+      const ROLL_OPTIONS = [1, 2, 3, 5, 10, 15, 20, 25];
       const PLAYTIME_REWARDS = [
         { id: "1-minute", seconds: 60, description: "2× luck for 1 minute" },
         { id: "3-minute", seconds: 180, description: "Receive 100 free points" },
@@ -1429,7 +1455,7 @@
         { key: "legendary", name: "Legendary" },
         { key: "unreal", name: "Unreal" }
       ];
-      const MAX_ROLLS_PER_BATCH = 15;
+      const MAX_ROLLS_PER_BATCH = 50;
       const LUCK_BUFFS = [
         { id: "small-luck", name: "Small Luck", price: 100, multiplier: 1.5, tier: 1 },
         { id: "medium-luck", name: "Medium Luck", price: 500, multiplier: 2, tier: 2 },
@@ -1451,7 +1477,10 @@
         { id: "double-roll", name: "Double Roll", price: 2500, rolls: 2, tier: 2 },
         { id: "triple-roll", name: "Triple Roll", price: 10000, rolls: 3, tier: 3 },
         { id: "five-rolls", name: "Five Rolls", price: 50000, rolls: 5, tier: 5 },
-        { id: "ten-rolls", name: "Ten Rolls", price: 250000, rolls: 10, tier: 8 }
+        { id: "ten-rolls", name: "Ten Rolls", price: 250000, rolls: 10, tier: 8 },
+        { id: "fifteen-rolls", name: "Fifteen Rolls", price: 5000000, rolls: 15, tier: 10 },
+        { id: "twenty-rolls", name: "Twenty Rolls", price: 100000000, rolls: 20, tier: 12 },
+        { id: "twenty-five-rolls", name: "Twenty-Five Rolls", price: 2500000000, rolls: 25, tier: 14 }
       ];
       const HIGH_TIER_LUCK = [
         { id: "astral-fortune", name: "Astral Fortune", price: 1000000, luckMultiplier: 150, tier: 9, highTier: true },
@@ -1459,22 +1488,37 @@
         { id: "eternal-fortune", name: "Eternal Fortune", price: 20000000, luckMultiplier: 500, tier: 11, highTier: true },
         { id: "omnipotent-fortune", name: "Omnipotent Fortune", price: 75000000, luckMultiplier: 1000, tier: 12, highTier: true },
         { id: "infinity-fortune", name: "Infinity Fortune", price: 250000000, luckMultiplier: 2500, tier: 13, highTier: true },
-        { id: "absolute-fortune", name: "Absolute Fortune", price: 1000000000, luckMultiplier: 5000, tier: 14, highTier: true }
+        { id: "absolute-fortune", name: "Absolute Fortune", price: 1000000000, luckMultiplier: 5000, tier: 14, highTier: true },
+        { id: "transcendent-fortune", name: "Transcendent Fortune", price: 5000000000, luckMultiplier: 10000, pointsMultiplier: 2, tier: 15, highTier: true },
+        { id: "primordial-fortune", name: "Primordial Fortune", price: 25000000000, luckMultiplier: 25000, pointsMultiplier: 3, tier: 16, highTier: true },
+        { id: "boundless-fortune", name: "Boundless Fortune", price: 100000000000, luckMultiplier: 100000, pointsMultiplier: 5, tier: 17, highTier: true }
       ];
       const HIGH_TIER_SPEED = [
         { id: "sonic-overdrive", name: "Sonic Overdrive", price: 500000, rollSpeedMultiplier: 15, tier: 9, highTier: true },
         { id: "quantum-acceleration", name: "Quantum Acceleration", price: 2500000, rollSpeedMultiplier: 25, tier: 10, highTier: true },
         { id: "temporal-mastery", name: "Temporal Mastery", price: 15000000, rollSpeedMultiplier: 50, tier: 11, highTier: true },
         { id: "infinite-velocity", name: "Infinite Velocity", price: 100000000, rollSpeedMultiplier: 100, tier: 12, highTier: true },
-        { id: "absolute-speed", name: "Absolute Speed", price: 500000000, rollSpeedMultiplier: 250, tier: 13, highTier: true }
+        { id: "absolute-speed", name: "Absolute Speed", price: 500000000, rollSpeedMultiplier: 250, tier: 13, highTier: true },
+        { id: "lightspeed-engine", name: "Lightspeed Engine", price: 2500000000, rollSpeedMultiplier: 500, pointsMultiplier: 2, tier: 15, highTier: true },
+        { id: "chrono-singularity", name: "Chrono Singularity", price: 15000000000, rollSpeedMultiplier: 1000, pointsMultiplier: 2, tier: 16, highTier: true },
+        { id: "beyond-time", name: "Beyond Time", price: 75000000000, rollSpeedMultiplier: 2500, pointsMultiplier: 3, tier: 17, highTier: true }
       ];
       const SPECIAL_UPGRADES = [
+        { id: "lucky-coin", name: "Lucky Coin", price: 50000, pointsMultiplier: 2, tier: 4 },
+        { id: "extra-dice", name: "Extra Dice", price: 150000, extraRolls: 1, tier: 6 },
+        { id: "silver-touch", name: "Silver Touch", price: 500000, pointsMultiplier: 2, tier: 8 },
         { id: "golden-touch", name: "Golden Touch", price: 2000000, pointsMultiplier: 5, tier: 9, highTier: true },
         { id: "fortune-magnet", name: "Fortune Magnet", price: 10000000, pointsMultiplier: 3, luckMultiplier: 2, tier: 10, highTier: true },
         { id: "lucky-echo", name: "Lucky Echo", price: 25000000, extraRolls: 5, tier: 11, highTier: true },
         { id: "reality-booster", name: "Reality Booster", price: 100000000, luckMultiplier: 10, pointsMultiplier: 5, tier: 12, highTier: true },
         { id: "divine-catalyst", name: "Divine Catalyst", price: 500000000, luckMultiplier: 25, rollSpeedMultiplier: 10, pointsMultiplier: 3, tier: 13, highTier: true },
-        { id: "universal-blessing", name: "Universal Blessing", price: 2000000000, luckMultiplier: 100, rollSpeedMultiplier: 25, pointsMultiplier: 10, tier: 14, highTier: true }
+        { id: "universal-blessing", name: "Universal Blessing", price: 2000000000, luckMultiplier: 100, rollSpeedMultiplier: 25, pointsMultiplier: 10, tier: 14, highTier: true },
+        { id: "midas-crown", name: "Midas Crown", price: 5000000000, pointsMultiplier: 10, tier: 15, highTier: true },
+        { id: "echo-chamber", name: "Echo Chamber", price: 10000000000, extraRolls: 5, tier: 15, highTier: true },
+        { id: "galactic-treasury", name: "Galactic Treasury", price: 25000000000, pointsMultiplier: 15, tier: 16, highTier: true },
+        { id: "infinite-echo", name: "Infinite Echo", price: 75000000000, extraRolls: 10, tier: 16, highTier: true },
+        { id: "cosmic-dominion", name: "Cosmic Dominion", price: 150000000000, luckMultiplier: 250, rollSpeedMultiplier: 50, pointsMultiplier: 20, tier: 17, highTier: true },
+        { id: "wordroll-ascension", name: "Wordroll Ascension", price: 500000000000, luckMultiplier: 1000, rollSpeedMultiplier: 100, pointsMultiplier: 50, tier: 17, highTier: true }
       ];
       const PERMANENT_UPGRADE_ITEMS = [...HIGH_TIER_LUCK, ...HIGH_TIER_SPEED, ...SPECIAL_UPGRADES];
       const WORLD_EVENTS = [
@@ -1504,6 +1548,7 @@
       rollButton.textContent = "LOADING SCORES…";
       let rolls = loadRolls();
       let discoveredWords = loadDiscoveredWords();
+      let archivedWordStats = loadArchivedWordStats();
       try {
         if (localStorage.getItem(DISCOVERED_WORDS_KEY) === null) saveDiscoveredWords();
       } catch (error) {
@@ -1536,6 +1581,8 @@
       let appliedWorldEventClasses = [];
       let autoSpinEnabled = false;
       let autoSpinLoopRunning = false;
+      let autoSpinStoppedAt = 0;
+      let rollInProgress = false;
       let resolveResultClosed = null;
       let indexMode = "collection";
       let indexFilteredEntries = [];
@@ -1583,6 +1630,45 @@
           console.error("Could not save the word collection.", error);
           document.querySelector(".stats-foot").textContent =
             "This browser could not save your discovered words. They may not remain in the index after a reset.";
+        }
+      }
+
+      // Per-word totals from roll histories that a rebirth or "Clear history" has removed.
+      // Stored as word -> [count, totalPoints, bestPoints, luckyCount, firstTime, lastTime].
+      function loadArchivedWordStats() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(WORD_STATS_KEY) || "{}");
+          return new Map(Object.entries(saved && typeof saved === "object" ? saved : {}).filter(([word, stats]) =>
+            /^[a-z]{3,5}$/.test(word) && Array.isArray(stats) && stats.length === 6 && stats.every(Number.isFinite)
+          ));
+        } catch (error) {
+          console.error("Could not read the saved word statistics.", error);
+          return new Map();
+        }
+      }
+
+      function addRollToWordStats(stats, roll) {
+        const word = roll.word.toLowerCase();
+        const earned = Number.isFinite(roll.earned) ? roll.earned : roll.score;
+        const time = Date.parse(roll.date) || 0;
+        const [count, total, best, lucky, first, last] = stats.get(word) || [0, 0, 0, 0, time, time];
+        stats.set(word, [count + 1, total + earned, Math.max(best, earned), lucky + (roll.lucky ? 1 : 0),
+          Math.min(first, time), Math.max(last, time)]);
+      }
+
+      // Empties the roll history but keeps its per-word totals for the index.
+      function archiveAndClearRolls() {
+        rolls.forEach((roll) => addRollToWordStats(archivedWordStats, roll));
+        rolls = [];
+        collectedRollsCache = null;
+        // The history goes first: it frees the space the totals need.
+        saveRolls();
+        try {
+          localStorage.setItem(WORD_STATS_KEY, JSON.stringify(Object.fromEntries(archivedWordStats)));
+        } catch (error) {
+          console.error("Could not save the word statistics.", error);
+          document.querySelector(".stats-foot").textContent =
+            "This browser could not save the roll counts in your index. The words themselves are kept.";
         }
       }
 
@@ -1703,8 +1789,10 @@
           const storage = validateProgressBackup(backup);
           if (!window.confirm("Restore this backup? It will replace this browser's current Wordroll progress.")) return;
           restoreProgressStorage(storage);
+          // Play-time progress is written on unload, so it must hold the restored values.
+          playtimeState = loadPlaytimeState();
           setBackupStatus("Backup restored. Reloading your save…");
-          window.setTimeout(() => window.location.reload(), 400);
+          window.location.reload();
         } catch (error) {
           console.error("Could not restore the progress backup.", error);
           setBackupStatus(error instanceof SyntaxError
@@ -1866,10 +1954,11 @@
         autoButton.disabled = !unlocked;
         autoButton.setAttribute("aria-pressed", String(autoSpinEnabled));
         autoButton.textContent = !unlocked ? "AUTO · 500 ROLLS" : autoSpinEnabled ? "STOP AUTO" : "AUTO SPIN";
+        document.getElementById("result-stop-auto").hidden = !autoSpinEnabled;
         settingsButton.disabled = !unlocked;
         unlockNote.textContent = unlocked
           ? autoSpinEnabled ? "Auto-spin is running · click STOP AUTO to pause" : "Auto-spin unlocked"
-          : "Auto-spin unlocks at 500 rolls · " + playerState.totalRolls.toLocaleString() + " / 500";
+          : "Auto-spin unlocks at 500 rolls · " + playerState.totalRolls.toLocaleString("en-US") + " / 500";
       }
 
       function renderPopupSkipOptions() {
@@ -1957,7 +2046,7 @@
             ? saved.selectedRolls
             : 1;
           const fallback = defaultPlayerState();
-          const balance = Number.isSafeInteger(saved.balance) && saved.balance >= 0
+          const balance = Number.isInteger(saved.balance) && saved.balance >= 0
             ? saved.balance
             : fallback.balance;
           const state = {
@@ -2173,7 +2262,7 @@
           rank: rarity.rank,
           rarity: rarity.key,
           message: "Score data value " + entry.points + " (" + rarity.rank + "); base rarity reward " +
-            pointsForRarity(rarity.key).toLocaleString() + " points."
+            pointsForRarity(rarity.key).toLocaleString("en-US") + " points."
         };
       }
 
@@ -2267,7 +2356,7 @@
           const reward = document.createElement("span");
           reward.className = "badge-award-meta";
           reward.textContent = badge.firstDiscovery
-            ? "NEW · +" + (badge.awardedPoints * pointsMultiplier).toLocaleString() + " pts"
+            ? "NEW · +" + formatNumber(badge.awardedPoints * pointsMultiplier) + " pts"
             : "COLLECTED";
           row.append(name, reward);
           container.append(row);
@@ -2360,8 +2449,8 @@
             return filter === "all" || rarityForSequence(entry).key === filter;
           });
           document.getElementById("index-summary").textContent =
-            collectedRolls.length.toLocaleString() + " unique words found · " +
-            rolls.length.toLocaleString() + " rolls in current history";
+            collectedRolls.length.toLocaleString("en-US") + " unique words found · " +
+            rolls.length.toLocaleString("en-US") + " rolls in current history";
           if (!collectedRolls.length) {
             const empty = document.createElement("div");
             empty.className = "empty-state";
@@ -2409,36 +2498,17 @@
         });
         indexRenderedCount = 0;
         document.getElementById("index-summary").textContent =
-          indexFilteredEntries.length.toLocaleString() + " combinations";
+          indexFilteredEntries.length.toLocaleString("en-US") + " combinations";
         appendIndexChunk();
       }
 
       function getCollectedRolls() {
         if (collectedRollsCache) return collectedRollsCache;
+        const wordStats = new Map(archivedWordStats);
+        rolls.forEach((roll) => addRollToWordStats(wordStats, roll));
         const collected = new Map();
-        rolls.forEach((roll) => {
-          const word = roll.word.toLowerCase();
-          const earned = Number.isFinite(roll.earned) ? roll.earned : roll.score;
-          let summary = collected.get(word);
-          if (!summary) {
-            summary = {
-              word,
-              score: roll.score,
-              count: 0,
-              totalPoints: 0,
-              bestPoints: 0,
-              luckyCount: 0,
-              firstDate: roll.date,
-              lastDate: roll.date
-            };
-            collected.set(word, summary);
-          }
-          summary.count++;
-          summary.totalPoints += earned;
-          summary.bestPoints = Math.max(summary.bestPoints, earned);
-          if (roll.lucky) summary.luckyCount++;
-          if (Date.parse(roll.date) < Date.parse(summary.firstDate)) summary.firstDate = roll.date;
-          if (Date.parse(roll.date) > Date.parse(summary.lastDate)) summary.lastDate = roll.date;
+        wordStats.forEach(([count, totalPoints, bestPoints, luckyCount, firstDate, lastDate], word) => {
+          collected.set(word, { word, count, totalPoints, bestPoints, luckyCount, firstDate, lastDate });
         });
         discoveredWords.forEach((word) => {
           if (!collected.has(word)) {
@@ -2457,7 +2527,7 @@
         collectedRollsCache = Array.from(collected.values())
           .map((summary) => ({ ...summary, entry: entriesByWord.get(summary.word) || null }))
           .filter((summary) => summary.entry)
-          .sort((left, right) => Date.parse(right.lastDate) - Date.parse(left.lastDate));
+          .sort((left, right) => (right.lastDate || 0) - (left.lastDate || 0));
         return collectedRollsCache;
       }
 
@@ -2468,7 +2538,7 @@
         rarityLabel.className = "index-inspector-rarity rarity-" + rarity.key;
         rarityLabel.textContent = rarity.rank.toUpperCase();
         const details = [
-          "Score value: " + entry.points.toLocaleString() + ".",
+          "Score value: " + entry.points.toLocaleString("en-US") + ".",
           "Base roll reward: " + formatPoints(pointsForRarity(rarity.key)) + "."
         ];
         if (collectedRoll) {
@@ -2521,7 +2591,7 @@
           more.type = "button";
           more.className = "index-load-more";
           more.textContent = "Load more · " +
-            (indexFilteredEntries.length - indexRenderedCount).toLocaleString() + " remaining";
+            (indexFilteredEntries.length - indexRenderedCount).toLocaleString("en-US") + " remaining";
           more.addEventListener("click", appendIndexChunk);
           list.append(more);
         }
@@ -2826,10 +2896,10 @@
       }
 
       function renderStats() {
-        document.getElementById("total-score").textContent = playerState.balance.toLocaleString();
+        document.getElementById("total-score").textContent = formatNumber(playerState.balance);
         document.getElementById("top-balance").textContent = formatPoints(playerState.balance);
         document.getElementById("shop-balance").textContent = formatPoints(playerState.balance);
-        document.getElementById("roll-count").textContent = playerState.totalRolls.toLocaleString();
+        document.getElementById("roll-count").textContent = playerState.totalRolls.toLocaleString("en-US");
         renderRebirthControls();
         renderAutoSpinControls();
         const rollsUntilLucky = 10 - (playerState.totalRolls % 10);
@@ -2922,14 +2992,12 @@
           "Your permanent points multiplier becomes " + formatMultiplier(nextMultiplier) + ".";
         if (!window.confirm(confirmation)) return;
 
-        rolls = [];
+        archiveAndClearRolls();
         playerState = defaultPlayerState();
         playerState.rebirths = nextRebirthCount;
-        collectedRollsCache = null;
         discoveredBadges = new Set();
         playtimeState = { seconds: 0, claimed: {} };
         autoSpinEnabled = false;
-        saveRolls();
         savePlayerState();
         saveDiscoveredBadges();
         savePlaytimeState();
@@ -2947,7 +3015,7 @@
         if (!window.confirm("Reset all progress and rebirths? This permanently removes your points, upgrades, badges, play-time rewards, roll history, and found-word index.")) return;
         if (!window.confirm("FINAL CONFIRMATION: Are you sure? You will start from 0 rebirths and cannot restore this progress.")) return;
 
-        const progressKeys = [PLAYER_KEY, STORAGE_KEY, DISCOVERED_WORDS_KEY, BADGE_KEY, PLAYTIME_KEY];
+        const progressKeys = [PLAYER_KEY, STORAGE_KEY, DISCOVERED_WORDS_KEY, WORD_STATS_KEY, BADGE_KEY, PLAYTIME_KEY];
         let previousValues = [];
         try {
           previousValues = progressKeys.map((key) => ({ key, value: localStorage.getItem(key) }));
@@ -2969,6 +3037,7 @@
 
         rolls = [];
         discoveredWords = new Set();
+        archivedWordStats = new Map();
         playerState = defaultPlayerState();
         discoveredBadges = new Set();
         playtimeState = { seconds: 0, claimed: {} };
@@ -2998,17 +3067,17 @@
         const percentage = atCap ? 100 : Math.min(100, (progress.currentXp / progress.requiredXp) * 100);
         const bonusPoints = (progress.level - 1) * 2;
         document.getElementById("player-level").textContent = String(progress.level);
-        document.getElementById("level-bonus").textContent = "+" + bonusPoints.toLocaleString() + " POINTS/ROLL";
+        document.getElementById("level-bonus").textContent = "+" + bonusPoints.toLocaleString("en-US") + " POINTS/ROLL";
         document.getElementById("xp-value").textContent = atCap
           ? "MAX LEVEL"
-          : progress.currentXp.toLocaleString() + " / " + progress.requiredXp.toLocaleString() + " XP";
+          : formatNumber(progress.currentXp) + " / " + formatNumber(progress.requiredXp) + " XP";
         document.getElementById("xp-fill").style.width = percentage + "%";
         const track = document.getElementById("xp-track");
         track.setAttribute("aria-valuemax", String(progress.requiredXp));
         track.setAttribute("aria-valuenow", String(atCap ? progress.requiredXp : progress.currentXp));
         document.getElementById("xp-caption").textContent = atCap
           ? "Level cap reached"
-          : progress.requiredXp.toLocaleString() + " XP to Level " + (progress.level + 1);
+          : formatNumber(progress.requiredXp) + " XP to Level " + (progress.level + 1);
       }
 
       function rewardForScore(rarity, eventPointsMultiplier, badgePoints = 0) {
@@ -3031,8 +3100,19 @@
         };
       }
 
+      function formatNumber(value) {
+        if (value < 1e6) return value.toLocaleString("en-US");
+        const suffixes = ["M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+        let index = 0;
+        while (index < suffixes.length - 1 && value >= Math.pow(10, 9 + index * 3)) index++;
+        const unit = Math.pow(10, 6 + index * 3);
+        if (value >= unit * 1000) return value.toExponential(2);
+        // Round down so a balance never looks bigger than it is.
+        return (Math.floor(value / (unit / 100)) / 100).toLocaleString("en-US") + suffixes[index];
+      }
+
       function formatPoints(points) {
-        return points.toLocaleString() + (points === 1 ? " point" : " points");
+        return formatNumber(points) + (points === 1 ? " point" : " points");
       }
 
       function renderActiveBuffs() {
@@ -3159,7 +3239,7 @@
       }
 
       function formatMultiplier(multiplier) {
-        return "×" + Number(multiplier.toFixed(2));
+        return "×" + (multiplier >= 1000 ? formatNumber(Math.floor(multiplier)) : Number(multiplier.toFixed(2)));
       }
 
       function setWorldEventClasses(event) {
@@ -3193,7 +3273,7 @@
         }
         if (totalPoints > 1 || levelBonusPoints > 0) {
           effectLabels.push("POINTS " + formatMultiplier(totalPoints) +
-            (levelBonusPoints > 0 ? " · LEVEL +" + levelBonusPoints.toLocaleString() + "/ROLL" : ""));
+            (levelBonusPoints > 0 ? " · LEVEL +" + levelBonusPoints.toLocaleString("en-US") + "/ROLL" : ""));
         }
         if (totalExtraRolls > 0) effectLabels.push("+" + totalExtraRolls + " MULTI-ROLLS / CLICK");
         effectLabels.forEach((label) => {
@@ -3268,6 +3348,7 @@
       function updateLocalWorldEvent() {
         advanceLocalWorldEvent(Date.now());
         renderWorldEvent();
+        renderRollPreview();
         const event = getCurrentWorldEvent();
         if (event) announceWorldEvent(event);
       }
@@ -3310,6 +3391,53 @@
         });
         if (playerState.selectedRolls > playerState.maxRolls) playerState.selectedRolls = 1;
         rollQuantity.value = String(playerState.selectedRolls);
+        renderRollPreview();
+      }
+
+      function getRollQuantities() {
+        const event = getCurrentWorldEvent();
+        const guaranteed = playerState.selectedRolls + getPermanentUpgradeEffects().extraRolls;
+        return {
+          guaranteed,
+          total: Math.min(guaranteed + (event ? event.effects.extraRolls : 0), MAX_ROLLS_PER_BATCH)
+        };
+      }
+
+      function createBatchCard(index, letterCount) {
+        const card = document.createElement("article");
+        card.className = "batch-roll-card";
+        const label = document.createElement("div");
+        label.className = "batch-roll-label";
+        label.textContent = "ROLL " + String(index + 1).padStart(2, "0") +
+          (letterCount ? " · " + letterCount + " LETTERS" : "");
+        const letters = document.createElement("div");
+        letters.className = "batch-roll-letters";
+        const tileCount = letterCount || 4;
+        letters.style.gridTemplateColumns = "repeat(" + tileCount + ",minmax(0,1fr))";
+        const cardTiles = Array.from({ length: tileCount }, () => {
+          const tile = document.createElement("div");
+          tile.className = "batch-letter";
+          tile.textContent = "?";
+          letters.append(tile);
+          return tile;
+        });
+        card.append(label, letters);
+        return { card, cardTiles };
+      }
+
+      // Shows every roll slot before the roll starts, so rolling never changes the page height.
+      function renderRollPreview() {
+        if (rollInProgress) return;
+        const quantity = getRollQuantities().total;
+        const batchGrid = document.getElementById("batch-roll-grid");
+        const multiRoll = quantity > 1;
+        document.querySelector(".letter-tray").hidden = multiRoll;
+        batchGrid.hidden = !multiRoll;
+        batchGrid.classList.toggle("compact", quantity > 10);
+        if (!multiRoll) batchGrid.replaceChildren();
+        else if (batchGrid.children.length !== quantity) {
+          batchGrid.replaceChildren(...Array.from({ length: quantity }, (_, index) => createBatchCard(index).card));
+        }
       }
 
       function setShopMessage(message, success) {
@@ -3337,21 +3465,22 @@
         head.append(title, tier);
         const description = document.createElement("p");
         description.className = "shop-item-desc";
-        if (category === "luck") description.textContent = "×" + (item.luckMultiplier || item.multiplier) + " rare chance · Permanent perk";
-        else if (category === "speed") description.textContent = "×" + (item.rollSpeedMultiplier || item.multiplier) + " faster rolls · Permanent perk";
+        const pointsPart = item.pointsMultiplier ? " · ×" + item.pointsMultiplier + " Points Gain" : "";
+        if (category === "luck") description.textContent = formatMultiplier(item.luckMultiplier || item.multiplier) + " rare chance" + pointsPart + " · Permanent perk";
+        else if (category === "speed") description.textContent = formatMultiplier(item.rollSpeedMultiplier || item.multiplier) + " faster rolls" + pointsPart + " · Permanent perk";
         else if (category === "special") {
           const effects = [];
-          if (item.luckMultiplier) effects.push("×" + item.luckMultiplier + " Luck");
-          if (item.rollSpeedMultiplier) effects.push("×" + item.rollSpeedMultiplier + " Roll Speed");
+          if (item.luckMultiplier) effects.push(formatMultiplier(item.luckMultiplier) + " Luck");
+          if (item.rollSpeedMultiplier) effects.push(formatMultiplier(item.rollSpeedMultiplier) + " Roll Speed");
           if (item.pointsMultiplier) effects.push("×" + item.pointsMultiplier + " Points Gain");
-          if (item.extraRolls) effects.push("+" + item.extraRolls + " additional rolls per click");
+          if (item.extraRolls) effects.push("+" + item.extraRolls + (item.extraRolls === 1 ? " additional roll per click" : " additional rolls per click"));
           description.textContent = effects.join(" · ") + " · Permanent";
         } else description.textContent = "Permanently unlock up to " + item.rolls + " rolls per click.";
         const bottom = document.createElement("div");
         bottom.className = "shop-item-bottom";
         const price = document.createElement("span");
         price.className = "shop-item-price";
-        price.textContent = shopPrice.toLocaleString() + " points";
+        price.textContent = formatPoints(shopPrice);
         const button = document.createElement("button");
         button.className = "shop-buy";
         button.type = "button";
@@ -3383,10 +3512,25 @@
         } else {
           button.textContent = ownedBuff ? "BUY UPGRADE" : "BUY PERK";
         }
-        if (!button.disabled && shopPrice > playerState.balance) button.disabled = true;
+        const available = !button.disabled;
+        const affordable = available && shopPrice <= playerState.balance;
+        if (available && !affordable) button.disabled = true;
+        card.classList.toggle("affordable", affordable);
+        card.classList.toggle("owned", button.textContent === "OWNED" || button.textContent === "LOWER TIER");
         button.addEventListener("click", () => purchaseItem(item, category));
         bottom.append(price, button);
         card.append(head, description, bottom);
+        if (available && !affordable) {
+          const progress = document.createElement("div");
+          progress.className = "shop-progress";
+          const fill = document.createElement("span");
+          fill.style.width = (playerState.balance / shopPrice) * 100 + "%";
+          progress.append(fill);
+          const missing = document.createElement("p");
+          missing.className = "shop-missing";
+          missing.textContent = "Need " + formatNumber(shopPrice - playerState.balance) + " more";
+          card.append(progress, missing);
+        }
         if (permanentlyOwned || (ownedBuff && ownedBuff.id === item.id) ||
             (category === "upgrade" && item.rolls <= playerState.maxRolls)) {
           const activeLabel = document.createElement("span");
@@ -3407,6 +3551,8 @@
 
       function renderShop() {
         document.getElementById("shop-balance").textContent = formatPoints(playerState.balance);
+        const hideOwned = document.getElementById("shop-hide-owned").checked;
+        const affordableCounts = {};
         const definitions = [
           { items: LUCK_BUFFS, id: "luck-items", category: "luck" },
           { items: HIGH_TIER_LUCK, id: "high-tier-luck-items", category: "luck" },
@@ -3417,7 +3563,27 @@
         ];
         definitions.forEach((definition) => {
           const container = document.getElementById(definition.id);
-          container.replaceChildren(...definition.items.map((item) => makeShopItem(item, definition.category)));
+          const cards = definition.items.map((item) => makeShopItem(item, definition.category));
+          affordableCounts[definition.category] = (affordableCounts[definition.category] || 0) +
+            cards.filter((card) => card.classList.contains("affordable")).length;
+          const visibleCards = hideOwned ? cards.filter((card) => !card.classList.contains("owned")) : cards;
+          if (!visibleCards.length) {
+            const allOwned = document.createElement("p");
+            allOwned.className = "shop-all-owned";
+            allOwned.textContent = "You own everything in this section.";
+            visibleCards.push(allOwned);
+          }
+          container.replaceChildren(...visibleCards);
+        });
+        Object.entries({ luck: "luck", speed: "speed", special: "special", upgrade: "upgrades" }).forEach(([category, tabName]) => {
+          const tab = document.getElementById("shop-" + tabName + "-tab");
+          tab.querySelector(".shop-tab-count")?.remove();
+          if (!affordableCounts[category]) return;
+          const count = document.createElement("span");
+          count.className = "shop-tab-count";
+          count.textContent = String(affordableCounts[category]);
+          count.setAttribute("aria-label", affordableCounts[category] + " affordable");
+          tab.append(count);
         });
       }
 
@@ -3529,7 +3695,7 @@
           rank.textContent = rarity.rank;
           const score = document.createElement("div");
           score.className = "history-score";
-          score.textContent = "+" + (Number.isFinite(roll.earned) ? roll.earned : roll.score);
+          score.textContent = "+" + formatNumber(Number.isFinite(roll.earned) ? roll.earned : roll.score);
           const scoreLabel = document.createElement("small");
           scoreLabel.textContent = "POINTS";
           score.append(scoreLabel);
@@ -3570,7 +3736,7 @@
             rarity.textContent = result.rank;
             const points = document.createElement("span");
             points.className = "multi-result-points";
-            points.textContent = "+" + result.score + " pts";
+            points.textContent = "+" + formatNumber(result.score) + " pts";
             footer.append(rarity, points);
             card.append(letters, footer);
             const badgeList = document.createElement("div");
@@ -3580,7 +3746,7 @@
                 const badgeLine = document.createElement("div");
                 badgeLine.className = "multi-result-badge" + (badge.firstDiscovery ? "" : " already-earned");
                 badgeLine.textContent = (badge.firstDiscovery ? "NEW BADGE: " : "BADGE: ") + badge.name +
-                  (badge.firstDiscovery ? " · +" + (badge.awardedPoints * result.permanentPointsMultiplier).toLocaleString() + " pts" : " · collected");
+                  (badge.firstDiscovery ? " · +" + formatNumber(badge.awardedPoints * result.permanentPointsMultiplier) + " pts" : " · collected");
                 badgeList.append(badgeLine);
               });
             } else {
@@ -3593,8 +3759,8 @@
             if (result.levelBonusPoints > 0) {
               const bonus = document.createElement("div");
               bonus.className = "multi-result-lucky";
-              bonus.textContent = "LEVEL " + result.level + " · +" + result.levelBonusPoints.toLocaleString() +
-                " POINTS/ROLL (BASE " + result.basePoints.toLocaleString() + ")";
+              bonus.textContent = "LEVEL " + result.level + " · +" + result.levelBonusPoints.toLocaleString("en-US") +
+                " POINTS/ROLL (BASE " + result.basePoints.toLocaleString("en-US") + ")";
               card.append(bonus);
             }
             if (result.eventPointsMultiplier > 1 || result.permanentPointsMultiplier > 1 || result.worldEventName) {
@@ -3614,7 +3780,7 @@
               lucky.textContent = "✦ LUCKY SPIN · 10× RARE CHANCE";
               card.append(lucky);
             }
-            card.setAttribute("aria-label", "Roll " + (index + 1) + ": " + result.word.toUpperCase() + ", " + result.rank + ", " + result.score + " points");
+            card.setAttribute("aria-label", "Roll " + (index + 1) + ": " + result.word.toUpperCase() + ", " + result.rank + ", " + formatPoints(result.score));
             multiResults.append(card);
           });
         } else {
@@ -3638,7 +3804,7 @@
         dialog.classList.toggle("secret-drop", hasSecret && !hasFounder);
         dialog.classList.toggle("founder-drop", hasFounder);
         overlay.classList.toggle("unreal-overlay", hasUnreal);
-        document.getElementById("result-score").textContent = totalPoints.toLocaleString();
+        document.getElementById("result-score").textContent = formatNumber(totalPoints);
         document.getElementById("result-score-label").textContent = multi ? "total points" : "points";
         overlay.hidden = false;
         document.getElementById("close-button").focus();
@@ -3727,12 +3893,10 @@
 
       async function roll() {
         if (rollButton.disabled) return;
-        const baseQuantity = playerState.selectedRolls;
         const eventAtStart = getCurrentWorldEvent();
-        const eventExtraRolls = eventAtStart ? eventAtStart.effects.extraRolls : 0;
-        const permanentExtraRolls = getPermanentUpgradeEffects().extraRolls;
-        const guaranteedQuantity = baseQuantity + permanentExtraRolls;
-        const quantity = Math.min(guaranteedQuantity + eventExtraRolls, MAX_ROLLS_PER_BATCH);
+        const { guaranteed: guaranteedQuantity, total: quantity } = getRollQuantities();
+        renderRollPreview();
+        rollInProgress = true;
         rollButton.disabled = true;
         rollQuantity.disabled = true;
         document.getElementById("shop-open").disabled = true;
@@ -3743,9 +3907,7 @@
         const results = [];
         const luckyBanner = document.getElementById("lucky-banner");
         if (multiRoll) {
-          letterTray.hidden = true;
           batchGrid.replaceChildren();
-          batchGrid.hidden = false;
           rollButton.textContent = "ROLLING " + quantity + " WORDS…";
         }
         for (let index = 0; index < quantity; index++) {
@@ -3766,22 +3928,8 @@
           const entry = pickSequence(luckySpin, luckMultiplier, letterCount);
           let sequenceTiles = tiles;
           if (multiRoll) {
-            const card = document.createElement("article");
-            card.className = "batch-roll-card";
-            const label = document.createElement("div");
-            label.className = "batch-roll-label";
-            label.textContent = "ROLL " + String(index + 1).padStart(2, "0") + " · " + letterCount + " LETTERS";
-            const letters = document.createElement("div");
-            letters.className = "batch-roll-letters";
-            letters.style.gridTemplateColumns = "repeat(" + letterCount + ",minmax(0,1fr))";
-            sequenceTiles = Array.from({ length: letterCount }, () => {
-              const tile = document.createElement("div");
-              tile.className = "batch-letter";
-              tile.textContent = "?";
-              letters.append(tile);
-              return tile;
-            });
-            card.append(label, letters);
+            const { card, cardTiles } = createBatchCard(index, letterCount);
+            sequenceTiles = cardTiles;
             batchGrid.append(card);
           } else {
             document.getElementById("roll-length-indicator").textContent = letterCount + " letter roll";
@@ -3801,7 +3949,7 @@
           if (reward.levelBonusPoints > 0) rewardDetails.push("level bonus +" + reward.levelBonusPoints + " points");
           if (reward.eventPointsMultiplier > 1) rewardDetails.push("event points " + formatMultiplier(reward.eventPointsMultiplier));
           if (reward.permanentPointsMultiplier > 1) rewardDetails.push("permanent points " + formatMultiplier(reward.permanentPointsMultiplier));
-          if (reward.badgePoints > 0) rewardDetails.push("new badge rewards +" + reward.badgePoints.toLocaleString() + " points");
+          if (reward.badgePoints > 0) rewardDetails.push("new badge rewards +" + formatNumber(reward.badgePoints) + " points");
           const earnedPoints = reward.earnedPoints;
           const result = {
             word: entry.letters,
@@ -3816,7 +3964,7 @@
             worldEventName: currentEvent ? currentEvent.name : "",
             rank: rating.rank,
             rarity: rating.rarity,
-            message: rating.message + (rewardDetails.length ? " " + rewardDetails.join("; ") + "." : "") + " You earned " + earnedPoints + " point" + (earnedPoints === 1 ? "" : "s") + ".",
+            message: rating.message + (rewardDetails.length ? " " + rewardDetails.join("; ") + "." : "") + " You earned " + formatPoints(earnedPoints) + ".",
             lucky: luckySpin,
             luckMultiplier
           };
@@ -3827,12 +3975,15 @@
           playerState.balance += result.score;
           playerState.xp += result.score;
           playerState.totalRolls++;
-          saveRolls();
-          savePlayerState();
-          renderHistory();
-          if (!multiRoll) {
-            document.getElementById("roll-length-indicator").textContent = letterCount + " letter roll";
-          }
+        }
+        // The loop above is synchronous, so one save and render covers the whole batch.
+        saveRolls();
+        savePlayerState();
+        // Rebuilding a long hidden history on every roll freezes the page; the tab renders it when opened.
+        if (document.getElementById("history-panel").hidden) renderStats();
+        else renderHistory();
+        if (!multiRoll) {
+          document.getElementById("roll-length-indicator").textContent = results[0].word.length + " letter roll";
         }
         await Promise.all(animations);
         luckyBanner.hidden = true;
@@ -3841,15 +3992,8 @@
         rollButton.disabled = false;
         rollButton.textContent = "ROLL  ↗";
         renderRebirthControls();
-        if (multiRoll) {
-          batchGrid.hidden = true;
-          batchGrid.replaceChildren();
-          letterTray.hidden = false;
-          letterTray.classList.remove("three-letter-roll");
-          letterTray.classList.remove("five-letter-roll");
-          letterTray.setAttribute("aria-label", "Your four rolled letters");
-          tiles.forEach((tile, tileIndex) => { tile.hidden = tileIndex >= 4; });
-        }
+        rollInProgress = false;
+        renderRollPreview();
         triggerRarityEffects(results);
         const hasSpecialRarity = results.some((result) => ["unreal", "secret", "founder"].includes(result.rarity));
         if (!hasSpecialRarity) {
@@ -3878,17 +4022,38 @@
             }
             if (autoSpinEnabled) await waitDuringRoll(250);
           }
+        } catch (error) {
+          console.error("Auto-spin stopped after a failed roll.", error);
+          rollInProgress = false;
+          rollButton.disabled = false;
+          rollButton.textContent = "ROLL  ↗";
+          rollQuantity.disabled = false;
+          document.getElementById("shop-open").disabled = false;
         } finally {
           autoSpinLoopRunning = false;
+          autoSpinEnabled = false;
           renderAutoSpinControls();
         }
       }
 
       function toggleAutoSpin() {
         if (playerState.totalRolls < AUTO_SPIN_UNLOCK_ROLLS) return;
-        autoSpinEnabled = !autoSpinEnabled;
+        if (autoSpinEnabled) {
+          stopAutoSpin();
+          return;
+        }
+        // Ignore the click that follows a stopping press, and accidental double clicks.
+        if (Date.now() - autoSpinStoppedAt < 400) return;
+        autoSpinEnabled = true;
         renderAutoSpinControls();
-        if (autoSpinEnabled) runAutoSpin();
+        runAutoSpin();
+      }
+
+      function stopAutoSpin() {
+        if (!autoSpinEnabled) return;
+        autoSpinEnabled = false;
+        autoSpinStoppedAt = Date.now();
+        renderAutoSpinControls();
       }
 
       function selectTab(selected) {
@@ -3957,6 +4122,8 @@
       });
       rollButton.addEventListener("click", roll);
       document.getElementById("auto-spin-button").addEventListener("click", toggleAutoSpin);
+      // Stop on press: the layout can move between press and release, which would lose the click.
+      document.getElementById("auto-spin-button").addEventListener("pointerdown", stopAutoSpin);
       document.getElementById("auto-settings-button").addEventListener("click", openAutoSettings);
       document.getElementById("auto-settings-close").addEventListener("click", closeAutoSettings);
       document.getElementById("auto-settings-overlay").addEventListener("click", (event) => {
@@ -3968,17 +4135,23 @@
         if (ROLL_OPTIONS.includes(selected) && selected <= playerState.maxRolls) {
           playerState.selectedRolls = selected;
           savePlayerState();
+          renderRollPreview();
         }
       });
       document.getElementById("shop-open").addEventListener("click", openShop);
       document.getElementById("reset-progress-open").addEventListener("click", resetAllProgress);
       document.getElementById("shop-close").addEventListener("click", closeShop);
+      document.getElementById("shop-hide-owned").addEventListener("change", renderShop);
       shopOverlay.addEventListener("click", (event) => { if (event.target === shopOverlay) closeShop(); });
       document.getElementById("shop-luck-tab").addEventListener("click", () => selectShopCategory("luck"));
       document.getElementById("shop-speed-tab").addEventListener("click", () => selectShopCategory("speed"));
       document.getElementById("shop-special-tab").addEventListener("click", () => selectShopCategory("special"));
       document.getElementById("shop-upgrades-tab").addEventListener("click", () => selectShopCategory("upgrades"));
       document.getElementById("close-button").addEventListener("click", closeResult);
+      document.getElementById("result-stop-auto").addEventListener("click", () => {
+        stopAutoSpin();
+        closeResult();
+      });
       document.getElementById("x-close").addEventListener("click", closeResult);
       overlay.addEventListener("click", (event) => { if (event.target === overlay) closeResult(); });
       document.addEventListener("keydown", (event) => {
@@ -4000,9 +4173,7 @@
       });
       clearButton.addEventListener("click", () => {
         if (!rolls.length || !window.confirm("Clear saved roll history? Your points, upgrades, and found words will remain.")) return;
-        rolls = [];
-        collectedRollsCache = null;
-        saveRolls();
+        archiveAndClearRolls();
         renderHistory();
         if (!document.getElementById("index-panel").hidden) renderIndex();
       });
