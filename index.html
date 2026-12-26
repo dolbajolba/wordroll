@@ -78,7 +78,7 @@
       font-size: 18px;
     }
     .top-note { color: var(--muted); font-size: 12px; }
-    .top-actions { display: flex; align-items: center; gap: 16px; }
+    .top-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 16px; }
     .top-balance { color: #d7ceff; font-size: 12px; font-weight: 700; white-space: nowrap; }
     .shop-open {
       min-height: 39px;
@@ -96,6 +96,8 @@
     }
     .shop-open:hover { transform: translateY(-2px); filter: brightness(1.12); box-shadow: 0 0 25px rgba(151,119,255,.42); }
     .shop-open:disabled { cursor: wait; opacity: .58; }
+    .reset-progress-open { min-height: 39px; padding: 0 10px; border: 1px solid rgba(255,123,136,.34); border-radius: 11px; background: rgba(255,92,112,.08); color: #ffc0c7; cursor: pointer; font-size: 8px; font-weight: 850; letter-spacing: .06em; white-space: nowrap; }
+    .reset-progress-open:hover { border-color: rgba(255,123,136,.68); background: rgba(255,92,112,.14); }
 
     .music-player { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding: 12px 15px; border: 1px solid rgba(155,122,255,.2); border-radius: 14px; background: linear-gradient(110deg,rgba(24,28,44,.88),rgba(14,17,28,.82)); box-shadow: inset 0 1px rgba(255,255,255,.025); }
     .music-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -968,6 +970,7 @@
       .playtime-claim { grid-column: 1/-1; }
       .playtime-present { right: 12px; bottom: 12px; width: 52px; height: 52px; }
       .top-actions { gap: 8px; }
+      .reset-progress-open { min-height: 37px; padding: 0 7px; font-size: 7px; }
       .top-balance { font-size: 10px; }
       .shop-open { min-height: 37px; padding: 0 12px; }
       .backup-open { min-height: 37px; padding: 0 8px; font-size: 9px; }
@@ -1051,6 +1054,7 @@
         <span class="top-balance" id="top-balance">0 points</span>
         <button class="backup-open" id="backup-open" type="button" aria-haspopup="dialog" aria-controls="backup-overlay">BACKUP</button>
         <button class="shop-open" id="shop-open" type="button" aria-haspopup="dialog" aria-controls="shop-overlay">SHOP</button>
+        <button class="reset-progress-open" id="reset-progress-open" type="button" aria-label="Reset all progress and rebirths" title="Reset all progress and rebirths">RESET ALL PROGRESS</button>
       </div>
     </header>
 
@@ -1379,6 +1383,7 @@
   <script>
     (() => {
       const STORAGE_KEY = "wordroll.rolls.v1";
+      const DISCOVERED_WORDS_KEY = "wordroll.discovered.v1";
       const PLAYER_KEY = "wordroll.player.v1";
       const WORLD_EVENT_KEY = "wordroll.world-event.v1";
       const POPUP_SKIP_KEY = "wordroll.popup-settings.v1";
@@ -1399,10 +1404,13 @@
       const AUTO_SPIN_UNLOCK_ROLLS = 500;
       const SECRET_WORDS = new Set([
         "spin", "roll", "xdxd", "tung", "lgbt", "chuj", "cwel",
+        "puh", "dupa", "cipa", "dima", "fiat", "dolba", "kutas",
+        "bytom", "kakol", "nitka", "romek",
         "vip", "huj", "sex", "bro", "zzz", "doi", "cbf", "mtx", "ril", "boi",
         "cock", "mrau", "blob", "meow", "fapu", "chil", "aaaa"
       ]);
-      const FOUNDER_WORDS = new Set(["word", "abc"]);
+      const FOUNDER_WORDS = new Set(["word", "abc", "start"]);
+      const FIVE_LETTER_SECRET_WORDS = ["dolba", "kutas", "bytom", "kakol", "nitka", "romek"];
       const RARITY_ORDER = { common: 1, uncommon: 2, rare: 3, legendary: 4, unreal: 5, secret: 6, founder: 7 };
       const ROLL_OPTIONS = [1, 2, 3, 5, 10];
       const PLAYTIME_REWARDS = [
@@ -1495,6 +1503,12 @@
       rollButton.disabled = true;
       rollButton.textContent = "LOADING SCORES…";
       let rolls = loadRolls();
+      let discoveredWords = loadDiscoveredWords();
+      try {
+        if (localStorage.getItem(DISCOVERED_WORDS_KEY) === null) saveDiscoveredWords();
+      } catch (error) {
+        console.error("Could not check whether the word collection needs migration.", error);
+      }
       let playerState = loadPlayerState();
       let popupSkipSettings = loadPopupSkipSettings();
       let sfxSettings = loadSfxSettings();
@@ -1542,6 +1556,42 @@
           console.error("Could not read saved Wordroll history.", error);
           return [];
         }
+      }
+
+      function loadDiscoveredWords() {
+        try {
+          const stored = localStorage.getItem(DISCOVERED_WORDS_KEY);
+          const saved = stored === null
+            ? rolls.map((roll) => roll.word)
+            : JSON.parse(stored);
+          if (!Array.isArray(saved) || saved.some((word) =>
+            typeof word !== "string" || !/^[a-z]{3,5}$/i.test(word)
+          )) {
+            throw new Error("The saved word collection is invalid.");
+          }
+          return new Set(saved.map((word) => word.toLowerCase()));
+        } catch (error) {
+          console.error("Could not read the saved word collection.", error);
+          return new Set(rolls.map((roll) => roll.word.toLowerCase()).filter((word) => /^[a-z]{3,5}$/.test(word)));
+        }
+      }
+
+      function saveDiscoveredWords() {
+        try {
+          localStorage.setItem(DISCOVERED_WORDS_KEY, JSON.stringify(Array.from(discoveredWords)));
+        } catch (error) {
+          console.error("Could not save the word collection.", error);
+          document.querySelector(".stats-foot").textContent =
+            "This browser could not save your discovered words. They may not remain in the index after a reset.";
+        }
+      }
+
+      function recordDiscoveredWord(word) {
+        const normalized = word.toLowerCase();
+        if (discoveredWords.has(normalized)) return;
+        discoveredWords.add(normalized);
+        saveDiscoveredWords();
+        collectedRollsCache = null;
       }
 
       function loadDiscoveredBadges() {
@@ -2227,7 +2277,11 @@
       function useScoreList(entries) {
         scoreEntries = validateScores(entries);
         tripleScoreEntries = validateTripleScores(window.WORDROLL_TRIPLE_SCORE_ENTRIES);
-        fiveScoreEntries = validateFiveScores(window.WORDROLL_FIVE_SCORE_ENTRIES);
+        fiveScoreEntries = validateFiveScores(window.WORDROLL_FIVE_SCORE_ENTRIES).slice();
+        const fiveLetterWords = new Set(fiveScoreEntries.map((entry) => entry.letters));
+        FIVE_LETTER_SECRET_WORDS.forEach((word) => {
+          if (!fiveLetterWords.has(word)) fiveScoreEntries.push({ letters: word, points: 1 });
+        });
         collectedRollsCache = null;
         rareEntries = [];
         nonRareEntries = [];
@@ -2295,18 +2349,19 @@
         const filter = document.getElementById("index-filter").value;
         const list = document.getElementById("index-list");
         const inspector = document.getElementById("index-inspector");
-        list.setAttribute("aria-label", indexMode === "collection" ? "Your rolled combinations" : "All combinations");
+        list.setAttribute("aria-label", indexMode === "collection" ? "Your discovered words across all rebirths" : "All combinations");
         inspector.hidden = true;
         list.replaceChildren();
         if (indexMode === "collection") {
-          document.getElementById("index-modes-note").textContent = "Unique rolls you have collected";
+          document.getElementById("index-modes-note").textContent = "Words discovered across all rebirths";
           const collectedRolls = getCollectedRolls().filter((roll) => {
             const entry = roll.entry;
             if (!entry || (search && !entry.letters.includes(search))) return false;
             return filter === "all" || rarityForSequence(entry).key === filter;
           });
           document.getElementById("index-summary").textContent =
-            collectedRolls.length.toLocaleString() + " unique rolls · " + rolls.length.toLocaleString() + " total rolls";
+            collectedRolls.length.toLocaleString() + " unique words found · " +
+            rolls.length.toLocaleString() + " rolls in current history";
           if (!collectedRolls.length) {
             const empty = document.createElement("div");
             empty.className = "empty-state";
@@ -2322,8 +2377,11 @@
             const item = document.createElement("button");
             item.className = "index-item";
             item.type = "button";
+            const collectionStatus = collected.historyUnavailable
+              ? "found in an earlier roll history"
+              : "rolled " + collected.count + (collected.count === 1 ? " time" : " times");
             item.setAttribute("aria-label", collected.word.toUpperCase() + ", " + rarity.rank +
-              ", rolled " + collected.count + (collected.count === 1 ? " time" : " times"));
+              ", " + collectionStatus);
             const letters = document.createElement("span");
             letters.className = "index-letters";
             letters.textContent = collected.word.toUpperCase();
@@ -2332,9 +2390,11 @@
             rank.textContent = rarity.rank;
             const count = document.createElement("span");
             count.className = "index-count";
-            count.textContent = "ROLLED " + collected.count + "×";
+            count.textContent = collected.historyUnavailable ? "FOUND" : "ROLLED " + collected.count + "×";
             item.append(letters, rank, count);
-            item.addEventListener("click", () => inspectIndexRoll(entry, collected));
+            item.addEventListener("click", () =>
+              inspectIndexRoll(entry, collected.historyUnavailable ? null : collected, collected.historyUnavailable)
+            );
             list.append(item);
           });
           return;
@@ -2380,12 +2440,13 @@
           if (Date.parse(roll.date) < Date.parse(summary.firstDate)) summary.firstDate = roll.date;
           if (Date.parse(roll.date) > Date.parse(summary.lastDate)) summary.lastDate = roll.date;
         });
+        discoveredWords.forEach((word) => {
+          if (!collected.has(word)) {
+            collected.set(word, { word, count: 0, historyUnavailable: true });
+          }
+        });
         const remainingWords = new Set(collected.keys());
         const entriesByWord = new Map();
-        if (!remainingWords.size) {
-          collectedRollsCache = [];
-          return collectedRollsCache;
-        }
         for (const entry of scoreEntries.concat(tripleScoreEntries, fiveScoreEntries)) {
           if (remainingWords.has(entry.letters)) {
             entriesByWord.set(entry.letters, entry);
@@ -2400,7 +2461,7 @@
         return collectedRollsCache;
       }
 
-      function inspectIndexRoll(entry, collectedRoll) {
+      function inspectIndexRoll(entry, collectedRoll, historyUnavailable = false) {
         const rarity = rarityForSequence(entry);
         document.getElementById("index-inspector-word").textContent = entry.letters.toUpperCase();
         const rarityLabel = document.getElementById("index-inspector-rarity");
@@ -2417,6 +2478,8 @@
           if (collectedRoll.luckyCount) details.push("Lucky spins: " + collectedRoll.luckyCount + ".");
           details.push("First rolled: " + new Date(collectedRoll.firstDate).toLocaleString() + ".");
           details.push("Most recent: " + new Date(collectedRoll.lastDate).toLocaleString() + ".");
+        } else if (historyUnavailable) {
+          details.push("Found before the current roll history; detailed roll history was reset.");
         } else {
           details.push("You have not rolled this combination yet.");
         }
@@ -2876,6 +2939,41 @@
         renderShop();
         renderPlaytimeRewards();
         renderIndex();
+      }
+
+      function resetAllProgress() {
+        const loading = rollButton.textContent.startsWith("LOADING");
+        if ((!loading && rollButton.disabled) || !overlay.hidden || !shopOverlay.hidden) return;
+        if (!window.confirm("Reset all progress and rebirths? This permanently removes your points, upgrades, badges, play-time rewards, roll history, and found-word index.")) return;
+        if (!window.confirm("FINAL CONFIRMATION: Are you sure? You will start from 0 rebirths and cannot restore this progress.")) return;
+
+        const progressKeys = [PLAYER_KEY, STORAGE_KEY, DISCOVERED_WORDS_KEY, BADGE_KEY, PLAYTIME_KEY];
+        let previousValues = [];
+        try {
+          previousValues = progressKeys.map((key) => ({ key, value: localStorage.getItem(key) }));
+          progressKeys.forEach((key) => localStorage.removeItem(key));
+        } catch (error) {
+          previousValues.forEach(({ key, value }) => {
+            try {
+              if (value === null) localStorage.removeItem(key);
+              else localStorage.setItem(key, value);
+            } catch (restoreError) {
+              console.error("Could not restore progress after a failed reset.", restoreError);
+            }
+          });
+          console.error("Could not reset all progress.", error);
+          document.querySelector(".stats-foot").textContent =
+            "This browser could not reset progress. Your saved data has been restored where possible.";
+          return;
+        }
+
+        rolls = [];
+        discoveredWords = new Set();
+        playerState = defaultPlayerState();
+        discoveredBadges = new Set();
+        playtimeState = { seconds: 0, claimed: {} };
+        autoSpinEnabled = false;
+        window.location.reload();
       }
 
       function getLevelProgress(totalXp) {
@@ -3724,6 +3822,7 @@
           };
           results.push(result);
           rolls.push({ word: result.word, score: rating.score, earned: result.score, rank: result.rank, date: new Date().toISOString(), lucky: luckySpin });
+          recordDiscoveredWord(result.word);
           collectedRollsCache = null;
           playerState.balance += result.score;
           playerState.xp += result.score;
@@ -3872,6 +3971,7 @@
         }
       });
       document.getElementById("shop-open").addEventListener("click", openShop);
+      document.getElementById("reset-progress-open").addEventListener("click", resetAllProgress);
       document.getElementById("shop-close").addEventListener("click", closeShop);
       shopOverlay.addEventListener("click", (event) => { if (event.target === shopOverlay) closeShop(); });
       document.getElementById("shop-luck-tab").addEventListener("click", () => selectShopCategory("luck"));
@@ -3899,7 +3999,7 @@
         }
       });
       clearButton.addEventListener("click", () => {
-        if (!rolls.length || !window.confirm("Clear saved roll history? Your points and upgrades will remain.")) return;
+        if (!rolls.length || !window.confirm("Clear saved roll history? Your points, upgrades, and found words will remain.")) return;
         rolls = [];
         collectedRollsCache = null;
         saveRolls();
