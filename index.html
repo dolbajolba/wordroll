@@ -358,6 +358,16 @@
     .playtime-present.ready { border-color: #fff3b2; box-shadow: 0 0 20px rgba(255,235,149,.72),0 0 48px rgba(255,183,72,.38); }
     .playtime-badge { position: absolute; top: -7px; right: -7px; display: grid; min-width: 21px; height: 21px; place-items: center; padding: 0 5px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; background: #ef8e47; color: #17100a; font-size: 9px; font-weight: 900; }
     .playtime-overlay { z-index: 31; }
+    .backup-overlay { z-index: 32; }
+    .backup-window { width: min(460px,calc(100vw - 40px)); padding: 24px; border: 1px solid rgba(98,239,243,.3); border-radius: 18px; background: linear-gradient(145deg,rgba(16,34,53,.98),rgba(31,18,48,.98)); box-shadow: 0 0 45px rgba(98,239,243,.12),0 25px 80px rgba(0,0,0,.62); }
+    .backup-window h2 { margin: 0; font-size: 21px; }
+    .backup-note { margin: 8px 0 16px; color: #aab5c7; font-size: 11px; line-height: 1.55; }
+    .backup-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .backup-action { min-height: 38px; padding: 0 13px; border: 1px solid rgba(98,239,243,.32); border-radius: 9px; background: linear-gradient(110deg,rgba(98,239,243,.15),rgba(112,167,255,.13),rgba(255,121,201,.12)); color: #dfffff; cursor: pointer; font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+    .backup-action:hover { filter: brightness(1.2); box-shadow: 0 0 15px rgba(98,239,243,.14); }
+    .backup-status { min-height: 18px; margin: 12px 0 0; color: #a9eff0; font-size: 10px; line-height: 1.5; }
+    .backup-open { min-height: 39px; padding: 0 12px; border: 1px solid rgba(98,239,243,.42); border-radius: 11px; background: linear-gradient(120deg,rgba(98,239,243,.13),rgba(112,167,255,.15)); color: #dfffff; cursor: pointer; font-size: 10px; font-weight: 850; letter-spacing: .1em; }
+    .backup-open:hover { border-color: rgba(98,239,243,.7); box-shadow: 0 0 17px rgba(98,239,243,.18); }
     .playtime-window { width: min(620px,calc(100vw - 40px)); max-height: 82vh; overflow-y: auto; padding: 24px; border: 1px solid rgba(255,211,129,.35); border-radius: 20px; background: radial-gradient(ellipse at 50% 0%,rgba(255,201,94,.16),transparent 55%),#111421; box-shadow: 0 0 55px rgba(255,188,72,.16),0 28px 90px rgba(0,0,0,.62); }
     .playtime-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .playtime-head h2 { margin: 0; font-size: 21px; }
@@ -480,6 +490,15 @@
     .multi-result-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10px; }
     .multi-result-points { color: #e8e0ff; font-weight: 740; }
     .multi-result-lucky { margin-top: 6px; color: #ffe2a1; font-size: 8px; font-weight: 740; letter-spacing: .06em; }
+    .badge-awards { display: grid; gap: 7px; margin: 15px auto 0; max-width: 430px; text-align: left; }
+    .badge-awards:empty { display: none; }
+    .badge-awards-title { color: #9cf8f5; font-size: 9px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .badge-award { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid rgba(98,239,243,.22); border-radius: 9px; background: linear-gradient(100deg,rgba(98,239,243,.08),rgba(255,121,201,.06)); color: #e5f7ff; font-size: 10px; }
+    .badge-award-name { font-weight: 800; }
+    .badge-award-meta { flex: 0 0 auto; color: #9ef8d5; font-size: 9px; font-weight: 750; text-align: right; }
+    .multi-result-badges { display: grid; gap: 4px; margin-top: 7px; }
+    .multi-result-badge { color: #9ef8d5; font-size: 8px; font-weight: 750; line-height: 1.4; }
+    .multi-result-badge.already-earned { color: #9caac0; }
 
     .overlay { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(4, 5, 10, .78); backdrop-filter: blur(9px); }
     .overlay.unreal-overlay { background: radial-gradient(ellipse at center, rgba(102, 156, 235, .24), rgba(130, 91, 207, .2) 32%, rgba(4, 5, 10, .88) 76%); animation: unreal-backdrop .6s ease-out both; }
@@ -841,6 +860,27 @@
       pointer-events: none;
       animation: roll-spark-fly .72s ease-out both;
     }
+    .auto-spin-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 52px;
+      margin-top: 15px;
+      padding: 8px 11px;
+      border: 1px solid rgba(98,239,243,.14);
+      border-radius: 12px;
+      background: linear-gradient(100deg,rgba(98,239,243,.055),rgba(112,167,255,.045),rgba(255,121,201,.055));
+    }
+    .auto-spin-panel .auto-controls {
+      display: flex;
+      flex: 0 0 auto;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    .auto-spin-panel .auto-button { width: 142px; flex: 0 0 142px; }
+    .auto-spin-panel .auto-settings-button { width: 92px; flex: 0 0 92px; }
+    .auto-spin-panel .auto-unlock-note { flex: 1 1 auto; text-align: right; }
     @keyframes roll-spark-fly {
       from { transform: translate(-50%, -50%) scale(.3); opacity: 1; }
       to { transform: translate(calc(-50% + var(--spark-x)), calc(-50% + var(--spark-y))) scale(1.3); opacity: 0; }
@@ -871,6 +911,7 @@
       .top-actions { gap: 8px; }
       .top-balance { font-size: 10px; }
       .shop-open { min-height: 37px; padding: 0 12px; }
+      .backup-open { min-height: 37px; padding: 0 8px; font-size: 9px; }
       .music-player { align-items: flex-start; flex-direction: column; gap: 11px; }
       .music-controls { width: 100%; justify-content: space-between; gap: 9px; }
       .music-volume { gap: 6px; }
@@ -897,6 +938,9 @@
       .auto-controls { justify-content: stretch; }
       .auto-button, .auto-settings-button { flex: 1; }
       .auto-unlock-note { text-align: center; }
+      .auto-spin-panel { flex-wrap: wrap; justify-content: center; gap: 7px; }
+      .auto-spin-panel .auto-controls { width: 100%; justify-content: center; }
+      .auto-spin-panel .auto-unlock-note { flex-basis: 100%; text-align: center; }
       .roll-button { width: auto; flex: 1; }
       .roll-quantity { min-width: 72px; padding: 0 7px; }
       .history-card { padding: 19px 15px; }
@@ -923,6 +967,7 @@
       <div class="top-actions">
         <span class="top-note">A little luck. A lot of letters.</span>
         <span class="top-balance" id="top-balance">0 points</span>
+        <button class="backup-open" id="backup-open" type="button" aria-haspopup="dialog" aria-controls="backup-overlay">BACKUP</button>
         <button class="shop-open" id="shop-open" type="button" aria-haspopup="dialog" aria-controls="shop-overlay">SHOP</button>
       </div>
     </header>
@@ -1013,12 +1058,14 @@
                 </select>
                 <button class="roll-button" id="roll-button" type="button">ROLL &nbsp;↗</button>
               </div>
-              <div class="auto-controls">
-                <button class="auto-button" id="auto-spin-button" type="button" aria-pressed="false" disabled>AUTO · 500 ROLLS</button>
-                <button class="auto-settings-button" id="auto-settings-button" type="button" disabled aria-haspopup="dialog" aria-controls="auto-settings-overlay">SETTINGS</button>
-              </div>
-              <span class="auto-unlock-note" id="auto-unlock-note">Auto-spin unlocks at 500 rolls · 0 / 500</span>
             </div>
+          </div>
+          <div class="auto-spin-panel">
+            <div class="auto-controls">
+              <button class="auto-button" id="auto-spin-button" type="button" aria-pressed="false" disabled>AUTO · 500 ROLLS</button>
+              <button class="auto-settings-button" id="auto-settings-button" type="button" disabled aria-haspopup="dialog" aria-controls="auto-settings-overlay">SETTINGS</button>
+            </div>
+            <span class="auto-unlock-note" id="auto-unlock-note">Auto-spin unlocks at 500 rolls · 0 / 500</span>
           </div>
         </section>
 
@@ -1123,6 +1170,7 @@
         <div class="rarity-badge" id="result-rarity"></div>
         <div class="result-letters" id="result-letters" aria-label="Your rolled letters"></div>
         <p class="result-description" id="result-description"></p>
+        <div class="badge-awards" id="result-badges" aria-live="polite"></div>
       </div>
       <div class="multi-results" id="multi-results" hidden></div>
       <div class="score-badge"><strong id="result-score">0</strong><span id="result-score-label">points</span></div>
@@ -1163,6 +1211,24 @@
           <h2 id="playtime-title">Play-time rewards</h2>
           <p id="playtime-status">Rewards are claimed only when you choose.</p>
         </div>
+
+        <div class="overlay backup-overlay" id="backup-overlay" hidden>
+          <section class="backup-window" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+            <header class="playtime-head">
+              <div>
+                <h2 id="backup-title">Progress backup</h2>
+              </div>
+              <button class="shop-close" id="backup-close" type="button" aria-label="Close progress backup">×</button>
+            </header>
+            <p class="backup-note">Progress is saved in this browser and normally survives site updates at the same address. Download a backup to move progress to another device or restore it if browser data is cleared.</p>
+            <div class="backup-actions">
+              <button class="backup-action" id="backup-download" type="button">DOWNLOAD BACKUP</button>
+              <button class="backup-action" id="backup-restore" type="button">RESTORE FROM FILE</button>
+              <input id="backup-file" type="file" accept=".json,application/json" hidden>
+            </div>
+            <p class="backup-status" id="backup-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
         <button class="shop-close" id="playtime-close" type="button" aria-label="Close play-time rewards">×</button>
       </header>
       <div class="playtime-rewards" id="playtime-rewards"></div>
@@ -1170,6 +1236,7 @@
   </div>
 
   <script src="./four_letter_sequences.js"></script>
+  <script src="./letter_combination_badges.js"></script>
   <script>
     (() => {
       const STORAGE_KEY = "wordroll.rolls.v1";
@@ -1177,6 +1244,7 @@
       const WORLD_EVENT_KEY = "wordroll.world-event.v1";
       const POPUP_SKIP_KEY = "wordroll.popup-settings.v1";
       const PLAYTIME_KEY = "wordroll.playtime.v1";
+      const BADGE_KEY = "wordroll.badges.v1";
       const WORLD_EVENT_CYCLE_MS = 2 * 60 * 1000;
       const EXPECTED_SEQUENCE_COUNT = 26 ** 4;
       const RARE_DROP_MIN_POINTS = 3;
@@ -1255,6 +1323,9 @@
       let worldEventStorageAvailable = true;
       let worldEventState = loadWorldEventState();
       let scoreEntries = null;
+      let badgeDefinitions = [];
+      let badgeDefinitionsReady = false;
+      let discoveredBadges = loadDiscoveredBadges();
       let rareEntries = [];
       let nonRareEntries = [];
       let audioContext;
@@ -1280,6 +1351,163 @@
         } catch (error) {
           console.error("Could not read saved Wordroll history.", error);
           return [];
+        }
+      }
+
+      function loadDiscoveredBadges() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(BADGE_KEY) || "[]");
+          return new Set(Array.isArray(saved) ? saved.filter((name) => typeof name === "string") : []);
+        } catch (error) {
+          console.error("Could not read discovered badges.", error);
+          return new Set();
+        }
+      }
+
+      function saveDiscoveredBadges() {
+        try {
+          localStorage.setItem(BADGE_KEY, JSON.stringify(Array.from(discoveredBadges)));
+        } catch (error) {
+          console.error("Could not save discovered badges.", error);
+          document.querySelector(".stats-foot").textContent =
+            "Badges could not be saved in this browser. New badge rewards may be available again after reload.";
+        }
+      }
+
+      function createProgressBackup() {
+        const storage = {};
+        for (let index = 0; index < localStorage.length; index++) {
+          const key = localStorage.key(index);
+          if (key && key.startsWith("wordroll.")) storage[key] = localStorage.getItem(key);
+        }
+        return {
+          app: "wordroll",
+          schemaVersion: 1,
+          exportedAt: new Date().toISOString(),
+          origin: window.location.origin,
+          storage
+        };
+      }
+
+      function validateProgressBackup(backup) {
+        if (!backup || backup.app !== "wordroll" || backup.schemaVersion !== 1 ||
+            !backup.storage || typeof backup.storage !== "object" || Array.isArray(backup.storage)) {
+          throw new Error("This is not a supported Wordroll backup file.");
+        }
+        const entries = Object.entries(backup.storage);
+        if (!entries.length || entries.some(([key, value]) =>
+          !key.startsWith("wordroll.") || typeof value !== "string"
+        )) {
+          throw new Error("The backup file contains invalid progress data.");
+        }
+        if (!backup.storage[STORAGE_KEY] && !backup.storage[PLAYER_KEY]) {
+          throw new Error("The backup file does not contain a player save.");
+        }
+        return backup.storage;
+      }
+
+      function restoreProgressStorage(storage) {
+        const previous = new Map();
+        for (let index = 0; index < localStorage.length; index++) {
+          const key = localStorage.key(index);
+          if (key && key.startsWith("wordroll.")) previous.set(key, localStorage.getItem(key));
+        }
+        try {
+          Array.from(previous.keys()).forEach((key) => localStorage.removeItem(key));
+          Object.entries(storage).forEach(([key, value]) => localStorage.setItem(key, value));
+        } catch (error) {
+          try {
+            for (let index = localStorage.length - 1; index >= 0; index--) {
+              const key = localStorage.key(index);
+              if (key && key.startsWith("wordroll.")) localStorage.removeItem(key);
+            }
+            previous.forEach((value, key) => localStorage.setItem(key, value));
+          } catch (rollbackError) {
+            console.error("Could not roll back a failed progress restore.", rollbackError);
+          }
+          throw error;
+        }
+      }
+
+      function setBackupStatus(message) {
+        document.getElementById("backup-status").textContent = message;
+      }
+
+      function downloadProgressBackup() {
+        try {
+          const backup = createProgressBackup();
+          const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(file);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "wordroll-backup-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+          document.body.append(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setBackupStatus("Backup downloaded. Keep the file somewhere safe.");
+        } catch (error) {
+          console.error("Could not download the progress backup.", error);
+          setBackupStatus("Could not create a backup. Check that browser storage is available.");
+        }
+      }
+
+      async function importProgressBackup(file) {
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) {
+          setBackupStatus("Backup file is too large to import.");
+          return;
+        }
+        try {
+          const backup = JSON.parse(await file.text());
+          const storage = validateProgressBackup(backup);
+          if (!window.confirm("Restore this backup? It will replace this browser's current Wordroll progress.")) return;
+          restoreProgressStorage(storage);
+          setBackupStatus("Backup restored. Reloading your save…");
+          window.setTimeout(() => window.location.reload(), 400);
+        } catch (error) {
+          console.error("Could not restore the progress backup.", error);
+          setBackupStatus(error instanceof SyntaxError
+            ? "That file is not valid JSON."
+            : error.message || "Could not restore this backup.");
+        }
+      }
+
+      async function initializeBadgeSystem() {
+        rollButton.disabled = true;
+        rollButton.textContent = "LOADING BADGES…";
+        try {
+          let config = window.WORDROLL_BADGE_CONFIG;
+          if (!config) {
+            const response = await fetch("./letter_combination_badges.json");
+            if (!response.ok) throw new Error("Badge data request failed with status " + response.status + ".");
+            config = await response.json();
+          }
+          if (!config || !Array.isArray(config.badges) || !config.badges.length ||
+              config.badges.some((badge) => !badge || typeof badge.name !== "string" ||
+                !badge.name || !Number.isSafeInteger(badge.points) || badge.points < 0 ||
+                typeof badge.requirement !== "string")) {
+            throw new Error("The badge data file has an invalid format.");
+          }
+          badgeDefinitions = config.badges;
+          const knownNames = new Set(badgeDefinitions.map((badge) => badge.name));
+          discoveredBadges = new Set(Array.from(discoveredBadges).filter((name) => knownNames.has(name)));
+          badgeDefinitionsReady = true;
+          saveDiscoveredBadges();
+          if (scoreEntries) {
+            rollButton.disabled = !badgeDefinitionsReady;
+            rollButton.textContent = badgeDefinitionsReady ? "ROLL  ↗" : "LOADING BADGES…";
+          }
+        } catch (error) {
+          console.error("Could not load badge data.", error);
+          badgeDefinitions = [];
+          badgeDefinitionsReady = true;
+          if (scoreEntries) {
+            rollButton.disabled = false;
+            rollButton.textContent = "ROLL  ↗";
+          }
+          document.querySelector(".stats-foot").textContent =
+            "Badge data is unavailable, but you can still roll. Keep letter_combination_badges.json and letter_combination_badges.js beside index.html and reload.";
         }
       }
 
@@ -1605,6 +1833,103 @@
         };
       }
 
+      function badgeMatches(badge, letters, score) {
+        const counts = new Map();
+        for (const letter of letters) counts.set(letter, (counts.get(letter) || 0) + 1);
+        const vowels = new Set(["a", "e", "i", "o", "u"]);
+        const vowelCount = Array.from(letters).filter((letter) => vowels.has(letter)).length;
+        const allVowels = vowelCount === 4;
+        const allConsonants = vowelCount === 0;
+        const ascending = letters.split("").every((letter, index) => index === 0 || letters[index - 1] < letter);
+        const descending = letters.split("").every((letter, index) => index === 0 || letters[index - 1] > letter);
+        const consecutiveAscending = ascending && letters.charCodeAt(3) - letters.charCodeAt(0) === 3;
+        const consecutiveDescending = descending && letters.charCodeAt(0) - letters.charCodeAt(3) === 3;
+        const isPairPattern = letters[0] === letters[1] && letters[2] === letters[3] && letters[0] !== letters[2];
+        const isMirror = letters[0] === letters[3] && letters[1] === letters[2];
+        const rareLetters = new Set(["j", "q", "x", "z"]);
+
+        switch (badge.name) {
+          case "Double Trouble": return Array.from(counts.values()).includes(2);
+          case "Twins": return letters[0] === letters[1];
+          case "Triple Threat": return Array.from(counts.values()).includes(3);
+          case "Vowel Power": return vowelCount >= 2;
+          case "No Vowels": return allConsonants;
+          case "Alphabetical": return ascending;
+          case "Quad Squad": return counts.size === 1;
+          case "Mirror": return isMirror;
+          case "Reversed": return descending;
+          case "Perfect Pair": return isPairPattern;
+          case "Alternator": return letters[0] === letters[2] && letters[1] === letters[3] && letters[0] !== letters[1];
+          case "Vowel Heaven": return allVowels;
+          case "Palindrome": return isMirror;
+          case "Alphabet Rush":
+          case "Lucky Sequence": return consecutiveAscending;
+          case "Double Vowel": return isPairPattern && vowels.has(letters[0]) && vowels.has(letters[2]);
+          case "Word Hunter":
+          case "Royal Word": return score > 1;
+          case "Four Horsemen": return allConsonants && counts.size === 4;
+          case "Perfect Balance": return vowelCount === 2;
+          case "Double Mirror": return isMirror && vowels.has(letters[0]) && vowels.has(letters[1]) && letters[0] !== letters[1];
+          case "Alphabet Flip": return consecutiveDescending;
+          case "THE KING":
+          case "26": return letters === "zzzz";
+          case "THE BEGINNING": return letters === "aaaa";
+          case "Perfect Harmony": return ["a", "e", "i", "o"].every((letter) => counts.get(letter) === 1);
+          case "Forbidden": return letters === "xxxx";
+          case "The Void": return letters.split("").sort().join("") === "jqxz";
+          case "Absolute Mirror": return isMirror && rareLetters.has(letters[0]) &&
+            rareLetters.has(letters[1]) && letters[0] !== letters[1];
+          case "The Unthinkable": return letters === "qqqq";
+          case "Jackpot": return letters === "love";
+          case "Developer's Luck": return letters === "game";
+          default: return false;
+        }
+      }
+
+      function awardBadges(entry) {
+        const awarded = [];
+        let changed = false;
+        badgeDefinitions.forEach((badge) => {
+          if (!badgeMatches(badge, entry.letters, entry.points)) return;
+          const firstDiscovery = !discoveredBadges.has(badge.name);
+          if (firstDiscovery) {
+            discoveredBadges.add(badge.name);
+            changed = true;
+          }
+          awarded.push({
+            name: badge.name,
+            rarity: badge.rarity,
+            points: badge.points,
+            firstDiscovery,
+            awardedPoints: firstDiscovery ? badge.points : 0
+          });
+        });
+        if (changed) saveDiscoveredBadges();
+        return awarded;
+      }
+
+      function renderBadgeAwards(container, badges) {
+        container.replaceChildren();
+        const title = document.createElement("div");
+        title.className = "badge-awards-title";
+        title.textContent = badges.length ? "Badges this roll" : "No badges this roll";
+        container.append(title);
+        badges.forEach((badge) => {
+          const row = document.createElement("div");
+          row.className = "badge-award";
+          const name = document.createElement("span");
+          name.className = "badge-award-name";
+          name.textContent = badge.name + " · " + badge.rarity;
+          const reward = document.createElement("span");
+          reward.className = "badge-award-meta";
+          reward.textContent = badge.firstDiscovery
+            ? "NEW · +" + badge.awardedPoints.toLocaleString() + " pts"
+            : "COLLECTED";
+          row.append(name, reward);
+          container.append(row);
+        });
+      }
+
       function useScoreList(entries) {
         scoreEntries = validateScores(entries);
         rareEntries = [];
@@ -1630,8 +1955,8 @@
         renderRollOptions();
         renderShop();
         renderActiveBuffs();
-        rollButton.disabled = false;
-        rollButton.textContent = "ROLL  ↗";
+        rollButton.disabled = !badgeDefinitionsReady;
+        rollButton.textContent = badgeDefinitionsReady ? "ROLL  ↗" : "LOADING BADGES…";
       }
 
       function initializeScoreList() {
@@ -2299,9 +2624,17 @@
           const owned = item.rolls <= playerState.maxRolls;
           button.disabled = owned || nextUpgrade !== item;
           button.textContent = owned ? "UNLOCKED" : nextUpgrade === item ? "BUY UPGRADE" : "LOCKED";
-        } else if (ownedBuff && item.tier <= ownedBuff.tier) {
+        } else if (ownedBuff && item.id === ownedBuff.id) {
           button.disabled = true;
-          button.textContent = item.tier === ownedBuff.tier ? "OWNED" : "LOWER TIER";
+          button.textContent = "OWNED";
+        } else if (ownedBuff && item.tier < ownedBuff.tier) {
+          button.disabled = true;
+          button.textContent = "LOWER TIER";
+        } else if (item !== nextPerkForCategory(category)) {
+          button.disabled = true;
+          button.textContent = "LOCKED";
+          const nextPerk = nextPerkForCategory(category);
+          if (nextPerk) button.title = "Buy " + nextPerk.name + " first.";
         } else {
           button.textContent = ownedBuff ? "BUY UPGRADE" : "BUY PERK";
         }
@@ -2315,6 +2648,14 @@
           card.append(activeLabel);
         }
         return card;
+      }
+
+      function nextPerkForCategory(category) {
+        const catalog = category === "luck" ? LUCK_BUFFS : category === "speed" ? SPEED_BUFFS : [];
+        const current = category === "luck" ? playerState.activeLuck : playerState.activeSpeed;
+        if (!current) return catalog[0] || null;
+        const currentIndex = catalog.findIndex((perk) => perk.id === current.id);
+        return currentIndex < 0 ? catalog[0] || null : catalog[currentIndex + 1] || null;
       }
 
       function renderShop() {
@@ -2331,16 +2672,18 @@
       }
 
       function purchaseItem(item, category) {
+        if (category === "luck" || category === "speed") {
+          const nextPerk = nextPerkForCategory(category);
+          if (item !== nextPerk) {
+            setShopMessage(nextPerk
+              ? "Buy " + nextPerk.name + " before moving on to a higher upgrade."
+              : "You already own the highest upgrade in this category.", false);
+            return;
+          }
+        }
         if (item.price > playerState.balance) {
           setShopMessage("Not enough points!", false);
           return;
-        }
-        if (category === "luck" || category === "speed") {
-          const current = playerState[category === "luck" ? "activeLuck" : "activeSpeed"];
-          if (current && item.tier <= current.tier) {
-            setShopMessage("You already own this or a better permanent perk.", false);
-            return;
-          }
         }
         if (category === "upgrade") {
           const nextUpgrade = MULTI_UPGRADES.find((upgrade) => upgrade.rolls > playerState.maxRolls);
@@ -2460,6 +2803,23 @@
             points.textContent = "+" + result.score + " pts";
             footer.append(rarity, points);
             card.append(letters, footer);
+            const badgeList = document.createElement("div");
+            badgeList.className = "multi-result-badges";
+            if (result.badges.length) {
+              result.badges.forEach((badge) => {
+                const badgeLine = document.createElement("div");
+                badgeLine.className = "multi-result-badge" + (badge.firstDiscovery ? "" : " already-earned");
+                badgeLine.textContent = (badge.firstDiscovery ? "NEW BADGE: " : "BADGE: ") + badge.name +
+                  (badge.firstDiscovery ? " · +" + badge.awardedPoints.toLocaleString() + " pts" : " · collected");
+                badgeList.append(badgeLine);
+              });
+            } else {
+              const noBadge = document.createElement("div");
+              noBadge.className = "multi-result-badge already-earned";
+              noBadge.textContent = "No badges";
+              badgeList.append(noBadge);
+            }
+            card.append(badgeList);
             if (result.levelBonusPoints > 0) {
               const bonus = document.createElement("div");
               bonus.className = "multi-result-lucky";
@@ -2499,6 +2859,7 @@
           rarity.textContent = result.rank;
           document.getElementById("result-lucky").hidden = !result.lucky;
           document.getElementById("result-description").textContent = result.message;
+          renderBadgeAwards(document.getElementById("result-badges"), result.badges);
         }
         dialog.classList.toggle("unreal-drop", hasUnreal);
         dialog.classList.toggle("secret-drop", hasSecret && !hasFounder);
@@ -2639,12 +3000,18 @@
           animations.push(animateSequence(entry.letters, speedMultiplier, sequenceTiles));
           const rating = rateSequence(entry);
           const reward = rewardForScore(rating.rarity, eventEffects.pointsMultiplier);
+          const badges = awardBadges(entry);
+          const badgePoints = badges.reduce((sum, badge) => sum + badge.awardedPoints, 0);
           const rewardDetails = [];
           if (reward.levelBonusPoints > 0) rewardDetails.push("level bonus +" + reward.levelBonusPoints + " points");
           if (reward.eventPointsMultiplier > 1) rewardDetails.push("event points " + formatMultiplier(reward.eventPointsMultiplier));
+          if (badgePoints > 0) rewardDetails.push("new badge rewards +" + badgePoints.toLocaleString() + " points");
+          const earnedPoints = reward.earnedPoints + badgePoints;
           const result = {
             word: entry.letters,
-            score: reward.earnedPoints,
+            score: earnedPoints,
+            badgePoints,
+            badges,
             basePoints: reward.basePoints,
             levelBonusPoints: reward.levelBonusPoints,
             level: reward.level,
@@ -2652,7 +3019,7 @@
             worldEventName: currentEvent ? currentEvent.name : "",
             rank: rating.rank,
             rarity: rating.rarity,
-            message: rating.message + (rewardDetails.length ? " " + rewardDetails.join("; ") + "." : "") + " You earned " + reward.earnedPoints + " point" + (reward.earnedPoints === 1 ? "" : "s") + ".",
+            message: rating.message + (rewardDetails.length ? " " + rewardDetails.join("; ") + "." : "") + " You earned " + earnedPoints + " point" + (earnedPoints === 1 ? "" : "s") + ".",
             lucky: luckySpin,
             luckMultiplier
           };
@@ -2682,7 +3049,9 @@
           playTone(523, .28, .075);
           window.setTimeout(() => playTone(659, .35, .055), 110);
         }
-        const visibleResults = results.filter((result) => !popupSkipSettings[result.rarity]);
+        const visibleResults = results.filter((result) =>
+          !popupSkipSettings[result.rarity] || result.badges.length > 0
+        );
         if (visibleResults.length) {
           showResults(visibleResults, results.length, results.reduce((sum, result) => sum + result.score, 0));
         }
@@ -2750,6 +3119,30 @@
           document.getElementById("playtime-present").focus();
         }
       });
+      document.getElementById("backup-open").addEventListener("click", () => {
+        setBackupStatus("");
+        document.getElementById("backup-overlay").hidden = false;
+        document.getElementById("backup-close").focus();
+      });
+      document.getElementById("backup-close").addEventListener("click", () => {
+        document.getElementById("backup-overlay").hidden = true;
+        document.getElementById("backup-open").focus();
+      });
+      document.getElementById("backup-overlay").addEventListener("click", (event) => {
+        if (event.target === event.currentTarget) {
+          document.getElementById("backup-overlay").hidden = true;
+          document.getElementById("backup-open").focus();
+        }
+      });
+      document.getElementById("backup-download").addEventListener("click", downloadProgressBackup);
+      document.getElementById("backup-restore").addEventListener("click", () => {
+        document.getElementById("backup-file").click();
+      });
+      document.getElementById("backup-file").addEventListener("change", (event) => {
+        const file = event.currentTarget.files[0];
+        event.currentTarget.value = "";
+        importProgressBackup(file);
+      });
       rollButton.addEventListener("click", roll);
       document.getElementById("auto-spin-button").addEventListener("click", toggleAutoSpin);
       document.getElementById("auto-settings-button").addEventListener("click", openAutoSettings);
@@ -2777,6 +3170,10 @@
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && !shopOverlay.hidden) closeShop();
         else if (event.key === "Escape" && !document.getElementById("auto-settings-overlay").hidden) closeAutoSettings();
+        else if (event.key === "Escape" && !document.getElementById("backup-overlay").hidden) {
+          document.getElementById("backup-overlay").hidden = true;
+          document.getElementById("backup-open").focus();
+        }
         else if (event.key === "Escape" && !document.getElementById("playtime-overlay").hidden) {
           document.getElementById("playtime-overlay").hidden = true;
           document.getElementById("playtime-present").focus();
@@ -2796,6 +3193,7 @@
 
       renderHistory();
       initializeMusicControls();
+      initializeBadgeSystem();
       initializeScoreList();
       updateLocalWorldEvent();
       renderPlaytimeRewards();
