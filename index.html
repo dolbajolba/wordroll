@@ -3591,43 +3591,31 @@
           tile.textContent = "?";
           tile.classList.remove("rolling", "revealed");
         });
-        if (visualEffectsDisabled) {
-          for (let index = 0; index < sequenceTiles.length; index++) {
-            sequenceTiles[index].textContent = word[index].toUpperCase();
-            playTone(390 + index * 75, .1, .045);
-            if (index < sequenceTiles.length - 1) await waitDuringRoll(Math.max(1, 100 / speedMultiplier));
-          }
-          return;
-        }
         for (let index = 0; index < sequenceTiles.length; index++) {
           const tile = sequenceTiles[index];
-          tile.classList.add("rolling");
-          let soundTicks = 0;
-          const ticker = window.setInterval(() => {
-            if (visualEffectsDisabled) return;
-            tile.textContent = randomLetter();
-            playTone(235 + (soundTicks % 4) * 55, .055, .025);
-            soundTicks++;
-          }, Math.max(1, 95 / speedMultiplier));
-          await waitDuringRoll(Math.max(1, 900 / speedMultiplier));
-          window.clearInterval(ticker);
           if (visualEffectsDisabled) {
-            for (let remaining = index; remaining < sequenceTiles.length; remaining++) {
-              const remainingTile = sequenceTiles[remaining];
-              remainingTile.textContent = word[remaining].toUpperCase();
-              remainingTile.classList.remove("rolling", "revealed");
-              playTone(390 + remaining * 75, .1, .045);
-              if (remaining < sequenceTiles.length - 1) {
-                await waitDuringRoll(Math.max(1, 100 / speedMultiplier));
-              }
+            await waitDuringRoll(Math.max(1, 900 / speedMultiplier));
+            tile.textContent = word[index].toUpperCase();
+            playTone(390 + index * 75, .1, .045);
+          } else {
+            tile.classList.add("rolling");
+            let soundTicks = 0;
+            const ticker = window.setInterval(() => {
+              if (visualEffectsDisabled) return;
+              tile.textContent = randomLetter();
+              playTone(235 + (soundTicks % 4) * 55, .055, .025);
+              soundTicks++;
+            }, Math.max(1, 95 / speedMultiplier));
+            await waitDuringRoll(Math.max(1, 900 / speedMultiplier));
+            window.clearInterval(ticker);
+            tile.classList.remove("rolling");
+            tile.textContent = word[index].toUpperCase();
+            if (!visualEffectsDisabled) {
+              tile.classList.add("revealed");
+              burstRollSparks(tile, 8);
             }
-            return;
+            playTone(390 + index * 75, .1, .045);
           }
-          tile.classList.remove("rolling");
-          tile.textContent = word[index].toUpperCase();
-          tile.classList.add("revealed");
-          burstRollSparks(tile, 8);
-          playTone(390 + index * 75, .1, .045);
           if (index < sequenceTiles.length - 1) await waitDuringRoll(Math.max(1, 180 / speedMultiplier));
         }
         sequenceTiles.forEach((tile, index) => {
