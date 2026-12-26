@@ -245,6 +245,7 @@
       border-radius: 15px;
       background: rgba(7, 9, 15, .55);
     }
+    .letter-tray.three-letter-roll { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .batch-roll-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 9px; max-height: 390px; overflow-y: auto; margin: 30px 0 22px; padding: 11px; border: 1px solid rgba(190,197,226,.11); border-radius: 15px; background: rgba(7,9,15,.55); }
     .batch-roll-card { min-width: 0; padding: 9px; border: 1px solid rgba(190,197,226,.12); border-radius: 11px; background: rgba(19,22,34,.86); }
     .batch-roll-label { margin-bottom: 7px; color: #a9aec3; font-size: 8px; font-weight: 780; letter-spacing: .12em; }
@@ -312,6 +313,13 @@
     .rebirth-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .rebirth-count { color: #ffe0a2; font-size: 11px; font-weight: 800; }
     .rebirth-multiplier { margin: 7px 0 10px; color: #f5d28f; font-size: 12px; font-weight: 760; }
+    .rebirth-mechanic { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px; border: 1px solid rgba(255,215,131,.58); border-radius: 10px; background: linear-gradient(110deg,rgba(255,198,100,.16),rgba(98,239,243,.1)); box-shadow: 0 0 18px rgba(255,198,100,.12); }
+    .rebirth-mechanic-icon { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border: 1px solid rgba(255,215,131,.5); border-radius: 8px; background: rgba(255,198,100,.16); color: #ffe2a1; font-size: 17px; font-weight: 900; }
+    .rebirth-mechanic-copy strong { display: block; color: #ffe2a1; font-size: 9px; font-weight: 900; letter-spacing: .07em; }
+    .rebirth-mechanic-copy span { display: block; margin-top: 3px; color: #d3d9e8; font-size: 9px; line-height: 1.4; }
+    .rebirth-mechanic.unlocked { border-color: rgba(98,239,243,.66); background: linear-gradient(110deg,rgba(98,239,243,.16),rgba(255,198,100,.12)); box-shadow: 0 0 20px rgba(98,239,243,.16); }
+    .rebirth-mechanic.unlocked .rebirth-mechanic-icon { border-color: rgba(98,239,243,.6); background: rgba(98,239,243,.14); color: #a7fffb; }
+    .rebirth-mechanic.unlocked .rebirth-mechanic-copy strong { color: #a7fffb; }
     .rebirth-button { width: 100%; min-height: 36px; border: 1px solid rgba(255,211,125,.42); border-radius: 9px; background: linear-gradient(110deg,rgba(169,112,42,.3),rgba(116,84,185,.32)); color: #ffebc2; cursor: pointer; font-size: 10px; font-weight: 820; letter-spacing: .04em; }
     .rebirth-button:hover:not(:disabled) { filter: brightness(1.15); box-shadow: 0 0 18px rgba(255,210,119,.24); }
     .rebirth-button:disabled { cursor: not-allowed; opacity: .48; }
@@ -1069,7 +1077,7 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="eyebrow"><span class="spark" aria-hidden="true">✦</span> The word-finding game</div>
       <h1 id="page-title">Roll a rare word</h1>
-      <p>Four letters. One lucky roll. How rare can you get?</p>
+      <p>Roll three or four letters. How rare can you get?</p>
     </section>
 
     <nav class="tabs" role="tablist" aria-label="Game pages">
@@ -1086,7 +1094,7 @@
               <h2 id="game-title">Your letters</h2>
               <p>Will the letters spell something special?</p>
             </div>
-            <span class="round-pill">4 letter roll</span>
+            <span class="round-pill" id="roll-length-indicator">4 letter roll</span>
           </div>
           <div class="active-buffs" id="active-buffs" hidden>
             <div class="active-buff" id="active-luck" hidden></div>
@@ -1143,6 +1151,13 @@
               <strong class="rebirth-count" id="rebirth-count">0 / 20</strong>
             </div>
             <p class="rebirth-multiplier" id="rebirth-multiplier">Points multiplier ×1</p>
+            <div class="rebirth-mechanic" id="three-letter-mechanic" aria-live="polite">
+              <span class="rebirth-mechanic-icon" aria-hidden="true">3</span>
+              <span class="rebirth-mechanic-copy">
+                <strong id="three-letter-mechanic-title">NEW LETTER MECHANIC · UNLOCKS AT 5 REBIRTHS</strong>
+                <span id="three-letter-mechanic-description">Then each roll has a 50% chance to use a three-letter result.</span>
+              </span>
+            </div>
             <button class="rebirth-button" id="rebirth-button" type="button" disabled>REBIRTH · 500,000 POINTS</button>
             <p class="rebirth-note" id="rebirth-note">Resets points, rolls, level/XP, upgrades, badges, and play-time progress. Rebirth bonuses remain permanent.</p>
           </section>
@@ -1162,7 +1177,7 @@
     </section>
     <section id="index-panel" class="card history-card" role="tabpanel" aria-labelledby="index-tab" hidden>
       <div class="history-head">
-        <div><h2>Roll index</h2><p>Your collected rolls appear first; inspect one or browse every possible combination.</p></div>
+        <div><h2>Roll index</h2><p>Your collected rolls appear first; inspect one or browse every three- and four-letter combination.</p></div>
       </div>
       <div class="index-modes" role="group" aria-label="Index view">
         <button class="index-mode" id="index-my-rolls" type="button" aria-pressed="true">MY ROLLS</button>
@@ -1170,7 +1185,7 @@
         <span class="index-modes-note" id="index-modes-note">Unique rolls you have collected</span>
       </div>
       <div class="index-controls">
-        <input class="index-search" id="index-search" type="search" autocomplete="off" placeholder="Search four letters…">
+        <input class="index-search" id="index-search" type="search" autocomplete="off" placeholder="Search letters…">
         <select class="index-filter" id="index-filter" aria-label="Filter by rarity">
           <option value="all">All rarities</option>
           <option value="common">Common</option>
@@ -1320,6 +1335,7 @@
   </div>
 
   <script src="./four_letter_sequences.js"></script>
+  <script src="./triple_letter_sequences.js"></script>
   <script src="./letter_combination_badges.js"></script>
   <script>
     (() => {
@@ -1332,12 +1348,19 @@
       const BADGE_KEY = "wordroll.badges.v1";
       const WORLD_EVENT_CYCLE_MS = 2 * 60 * 1000;
       const EXPECTED_SEQUENCE_COUNT = 26 ** 4;
+      const EXPECTED_TRIPLE_SEQUENCE_COUNT = 26 ** 3;
       const REBIRTH_BASE_COST = 500000;
       const REBIRTH_POINTS_MULTIPLIER = 2.5;
       const MAX_REBIRTHS = 20;
+      const TRIPLE_LETTER_UNLOCK_REBIRTHS = 5;
       const RARE_DROP_MIN_POINTS = 3;
       const AUTO_SPIN_UNLOCK_ROLLS = 500;
-      const SECRET_WORDS = new Set(["spin", "roll", "xdxd", "tung", "lgbt", "chuj", "cwel"]);
+      const SECRET_WORDS = new Set([
+        "spin", "roll", "xdxd", "tung", "lgbt", "chuj", "cwel",
+        "vip", "huj", "sex", "bro", "zzz", "doi", "cbf", "mtx", "ril", "boi",
+        "cock", "mrau", "blob", "meow", "fapu", "chil", "aaaa"
+      ]);
+      const FOUNDER_WORDS = new Set(["word", "abc"]);
       const RARITY_ORDER = { common: 1, uncommon: 2, rare: 3, legendary: 4, unreal: 5, secret: 6, founder: 7 };
       const ROLL_OPTIONS = [1, 2, 3, 5, 10];
       const PLAYTIME_REWARDS = [
@@ -1436,11 +1459,14 @@
       let worldEventStorageAvailable = true;
       let worldEventState = loadWorldEventState();
       let scoreEntries = null;
+      let tripleScoreEntries = null;
       let badgeDefinitions = [];
       let badgeDefinitionsReady = false;
       let discoveredBadges = loadDiscoveredBadges();
       let rareEntries = [];
       let nonRareEntries = [];
+      let tripleRareEntries = [];
+      let tripleNonRareEntries = [];
       let audioContext;
       let sfxMasterGain;
       const activeSfxAudio = new Set();
@@ -1924,10 +1950,13 @@
         return alphabet[Math.floor(Math.random() * alphabet.length)];
       }
 
-      function pickSequence(luckySpin, luckMultiplier) {
+      function pickSequence(luckySpin, luckMultiplier, useTripleLetters) {
+        const allEntries = useTripleLetters ? tripleScoreEntries : scoreEntries;
+        const rarePool = useTripleLetters ? tripleRareEntries : rareEntries;
+        const nonRarePool = useTripleLetters ? tripleNonRareEntries : nonRareEntries;
         const rareMultiplier = (luckySpin ? 10 : 1) * luckMultiplier;
-        const boostedRareChance = Math.min((rareEntries.length / scoreEntries.length) * rareMultiplier, 1);
-        const pool = Math.random() < boostedRareChance ? rareEntries : nonRareEntries;
+        const boostedRareChance = Math.min((rarePool.length / allEntries.length) * rareMultiplier, 1);
+        const pool = Math.random() < boostedRareChance ? rarePool : nonRarePool;
         return pool[Math.floor(Math.random() * pool.length)];
       }
 
@@ -1946,6 +1975,21 @@
         return entries;
       }
 
+      function validateTripleScores(entries) {
+        if (!Array.isArray(entries) || entries.length !== EXPECTED_TRIPLE_SEQUENCE_COUNT) {
+          throw new Error("The local three-letter score data is missing or incomplete.");
+        }
+        const seen = new Set();
+        for (const entry of entries) {
+          if (!entry || typeof entry.letters !== "string" || !/^[a-z]{3}$/.test(entry.letters) ||
+              !Number.isSafeInteger(entry.points) || entry.points < 1 || entry.points > 5 || seen.has(entry.letters)) {
+            throw new Error("The three-letter score list contains an invalid or repeated sequence.");
+          }
+          seen.add(entry.letters);
+        }
+        return entries;
+      }
+
       function rarityForPoints(points) {
         if (points === 1) return { rank: "Common", key: "common" };
         if (points === 2) return { rank: "Uncommon", key: "uncommon" };
@@ -1957,7 +2001,7 @@
 
       function rarityForSequence(entry) {
         const letters = entry.letters.toLowerCase();
-        if (letters === "word") return { rank: "Founder", key: "founder" };
+        if (FOUNDER_WORDS.has(letters)) return { rank: "Founder", key: "founder" };
         if (SECRET_WORDS.has(letters)) return { rank: "Secret", key: "secret" };
         return rarityForPoints(entry.points);
       }
@@ -2083,18 +2127,30 @@
 
       function useScoreList(entries) {
         scoreEntries = validateScores(entries);
+        tripleScoreEntries = validateTripleScores(window.WORDROLL_TRIPLE_SCORE_ENTRIES);
         collectedRollsCache = null;
         rareEntries = [];
         nonRareEntries = [];
+        tripleRareEntries = [];
+        tripleNonRareEntries = [];
         scoreEntries.forEach((entry) => {
           const rarity = rarityForSequence(entry).key;
           (rarity === "common" || rarity === "uncommon" ? nonRareEntries : rareEntries).push(entry);
         });
-        if (!rareEntries.length || !nonRareEntries.length) throw new Error("The score data needs both common and rare results.");
+        tripleScoreEntries.forEach((entry) => {
+          const rarity = rarityForSequence(entry).key;
+          (rarity === "common" || rarity === "uncommon" ? tripleNonRareEntries : tripleRareEntries).push(entry);
+        });
+        if (!rareEntries.length || !nonRareEntries.length || !tripleRareEntries.length || !tripleNonRareEntries.length) {
+          throw new Error("Both score lists need common and rare results.");
+        }
         const savedWords = new Set(rolls.map((roll) => roll.word.toLowerCase()));
         if (savedWords.size) {
           const savedScores = new Map();
           scoreEntries.forEach((entry) => {
+            if (savedWords.has(entry.letters)) savedScores.set(entry.letters, rateSequence(entry));
+          });
+          tripleScoreEntries.forEach((entry) => {
             if (savedWords.has(entry.letters)) savedScores.set(entry.letters, rateSequence(entry));
           });
           rolls = rolls.map((roll) => {
@@ -2118,7 +2174,8 @@
         } catch (error) {
           console.error("Could not load the local score data.", error);
           rollButton.textContent = "SCORES UNAVAILABLE";
-          document.querySelector(".stats-foot").textContent = "Could not load four_letter_sequences.js from this folder. Keep it beside rng.html and reload the page.";
+          document.querySelector(".stats-foot").textContent =
+            "Could not load the score data. Keep four_letter_sequences.js and triple_letter_sequences.js beside index.html and reload the page.";
         }
       }
 
@@ -2172,8 +2229,8 @@
           });
           return;
         }
-        document.getElementById("index-modes-note").textContent = "Browse every possible combination";
-        indexFilteredEntries = scoreEntries.filter((entry) => {
+        document.getElementById("index-modes-note").textContent = "Browse every three- and four-letter combination";
+        indexFilteredEntries = scoreEntries.concat(tripleScoreEntries).filter((entry) => {
           const rarity = rarityForSequence(entry);
           const hiddenCombination = rarity.key === "secret" || rarity.key === "founder";
           if (search && (hiddenCombination || !entry.letters.includes(search))) return false;
@@ -2219,11 +2276,12 @@
           collectedRollsCache = [];
           return collectedRollsCache;
         }
-        for (const entry of scoreEntries) {
-          if (!remainingWords.has(entry.letters)) continue;
-          entriesByWord.set(entry.letters, entry);
-          remainingWords.delete(entry.letters);
-          if (!remainingWords.size) break;
+        for (const entry of scoreEntries.concat(tripleScoreEntries)) {
+          if (remainingWords.has(entry.letters)) {
+            entriesByWord.set(entry.letters, entry);
+            remainingWords.delete(entry.letters);
+            if (!remainingWords.size) break;
+          }
         }
         collectedRollsCache = Array.from(collected.values())
           .map((summary) => ({ ...summary, entry: entriesByWord.get(summary.word) || null }))
@@ -2627,9 +2685,21 @@
       function renderRebirthControls() {
         const button = document.getElementById("rebirth-button");
         const note = document.getElementById("rebirth-note");
+        const tripleLettersUnlocked = playerState.rebirths >= TRIPLE_LETTER_UNLOCK_REBIRTHS;
         document.getElementById("rebirth-count").textContent = playerState.rebirths + " / " + MAX_REBIRTHS;
         document.getElementById("rebirth-multiplier").textContent =
           "Permanent points multiplier " + formatMultiplier(getRebirthPointsMultiplier());
+        const mechanic = document.getElementById("three-letter-mechanic");
+        mechanic.classList.toggle("unlocked", tripleLettersUnlocked);
+        document.getElementById("three-letter-mechanic-title").textContent = tripleLettersUnlocked
+          ? "NEW LETTER MECHANIC · UNLOCKED"
+          : "NEW LETTER MECHANIC · UNLOCKS AT " + TRIPLE_LETTER_UNLOCK_REBIRTHS + " REBIRTHS";
+        document.getElementById("three-letter-mechanic-description").textContent = tripleLettersUnlocked
+          ? "Each roll now has a 50% chance to use a three-letter result."
+          : "At " + TRIPLE_LETTER_UNLOCK_REBIRTHS + " rebirths, each roll gets a 50% three-letter chance.";
+        document.getElementById("roll-length-indicator").textContent = tripleLettersUnlocked
+          ? "50% chance · 3 letters"
+          : "4 letter roll";
         if (playerState.rebirths >= MAX_REBIRTHS) {
           button.disabled = true;
           button.textContent = "MAX REBIRTHS";
@@ -3449,17 +3519,20 @@
           const eventEffects = currentEvent ? currentEvent.effects : { luckMultiplier: 1, rollSpeedMultiplier: 1, pointsMultiplier: 1, extraRolls: 0 };
           const luckMultiplier = (luckBuff ? luckBuff.multiplier : 1) * eventEffects.luckMultiplier;
           const speedMultiplier = (speedBuff ? speedBuff.multiplier : 1) * eventEffects.rollSpeedMultiplier;
-          const entry = pickSequence(luckySpin, luckMultiplier);
+          const useTripleLetters = playerState.rebirths >= TRIPLE_LETTER_UNLOCK_REBIRTHS && Math.random() < 0.5;
+          const entry = pickSequence(luckySpin, luckMultiplier, useTripleLetters);
+          const letterCount = entry.letters.length;
           let sequenceTiles = tiles;
           if (multiRoll) {
             const card = document.createElement("article");
             card.className = "batch-roll-card";
             const label = document.createElement("div");
             label.className = "batch-roll-label";
-            label.textContent = "ROLL " + String(index + 1).padStart(2, "0");
+            label.textContent = "ROLL " + String(index + 1).padStart(2, "0") + " · " + letterCount + " LETTERS";
             const letters = document.createElement("div");
             letters.className = "batch-roll-letters";
-            sequenceTiles = Array.from({ length: 4 }, () => {
+            letters.style.gridTemplateColumns = "repeat(" + letterCount + ",minmax(0,1fr))";
+            sequenceTiles = Array.from({ length: letterCount }, () => {
               const tile = document.createElement("div");
               tile.className = "batch-letter";
               tile.textContent = "?";
@@ -3469,6 +3542,11 @@
             card.append(label, letters);
             batchGrid.append(card);
           } else {
+            document.getElementById("roll-length-indicator").textContent = letterCount + " letter roll";
+            letterTray.classList.toggle("three-letter-roll", letterCount === 3);
+            letterTray.setAttribute("aria-label", "Your " + letterCount + " rolled letters");
+            tiles.forEach((tile, tileIndex) => { tile.hidden = tileIndex >= letterCount; });
+            sequenceTiles = tiles.slice(0, letterCount);
             rollButton.textContent = "ROLLING…";
           }
           animations.push(animateSequence(entry.letters, speedMultiplier, sequenceTiles));
@@ -3508,6 +3586,9 @@
           saveRolls();
           savePlayerState();
           renderHistory();
+          if (!multiRoll) {
+            document.getElementById("roll-length-indicator").textContent = letterCount + " letter roll";
+          }
         }
         await Promise.all(animations);
         luckyBanner.hidden = true;
@@ -3520,6 +3601,9 @@
           batchGrid.hidden = true;
           batchGrid.replaceChildren();
           letterTray.hidden = false;
+          letterTray.classList.remove("three-letter-roll");
+          letterTray.setAttribute("aria-label", "Your four rolled letters");
+          tiles.forEach((tile) => { tile.hidden = false; });
         }
         triggerRarityEffects(results);
         const hasSpecialRarity = results.some((result) => ["unreal", "secret", "founder"].includes(result.rarity));
