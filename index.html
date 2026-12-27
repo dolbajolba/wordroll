@@ -556,6 +556,17 @@
     .shop-tab-count { display: inline-block; min-width: 17px; margin-left: 6px; padding: 2px 5px; border-radius: 9px; background: #8fe6ae; color: #10241a; font-size: 9px; font-weight: 850; }
     .shop-hide-owned { display: flex; align-items: center; gap: 7px; width: max-content; margin: 0 0 12px; color: #a4aabd; cursor: pointer; font-size: 11px; }
     .shop-all-owned { margin: 0; color: #8fe6ae; font-size: 11px; }
+    .shop-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+    .shop-tools .shop-hide-owned { margin: 0; }
+    .shop-buy-all { min-height: 36px; padding: 0 15px; border: 1px solid rgba(143,230,174,.5); border-radius: 9px; background: rgba(143,230,174,.16); color: #c9f8d9; cursor: pointer; font-size: 11px; font-weight: 850; }
+    .shop-buy-all:hover:not(:disabled) { background: rgba(143,230,174,.28); }
+    .shop-buy-all:disabled { cursor: default; opacity: .45; }
+    .upgrade-toast { position: fixed; z-index: 11; top: 80px; right: 16px; display: flex; align-items: stretch; width: min(290px,calc(100vw - 32px)); overflow: hidden; border: 1px solid rgba(143,230,174,.55); border-radius: 13px; background: #14231f; box-shadow: 0 10px 34px rgba(0,0,0,.5); animation: upgrade-toast-in .25s ease-out; }
+    @keyframes upgrade-toast-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .upgrade-toast-open { flex: 1; min-width: 0; padding: 12px 4px 12px 14px; border: 0; background: transparent; color: #d9e6e0; cursor: pointer; font-size: 11px; line-height: 1.5; text-align: left; }
+    .upgrade-toast-open strong { display: block; color: #8fe6ae; font-size: 13px; }
+    .upgrade-toast-open:hover { background: rgba(143,230,174,.08); }
+    .upgrade-toast-close { width: 38px; border: 0; background: transparent; color: #aeb9b4; cursor: pointer; font-size: 18px; }
     .rebirth-tokens { margin: 0 0 8px; color: #ffe0a2; font-size: 15px; font-weight: 800; }
     .shop-section-note { margin: 0 0 14px; color: #9298ad; font-size: 11px; line-height: 1.5; }
     .shop-section-heading { margin: 20px 0 10px; color: #d8ccff; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
@@ -634,6 +645,10 @@
     .rebirth-dialog-actions button { flex: 1; min-height: 44px; }
     .rebirth-cancel { border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.04); color: #cfd3e2; cursor: pointer; font-size: 12px; font-weight: 750; }
     .rebirth-cancel:hover { background: rgba(255,255,255,.09); }
+    .confirm-dialog { border-color: rgba(255,123,136,.5); background: radial-gradient(ellipse at 50% 0%,rgba(176,65,99,.26),transparent 60%),#14131f; }
+    .confirm-dialog .rebirth-changes { margin-top: 12px; }
+    .confirm-danger { border: 1px solid rgba(255,123,136,.6); border-radius: 9px; background: rgba(176,45,75,.45); color: #ffe1e5; cursor: pointer; font-size: 12px; font-weight: 850; }
+    .confirm-danger:hover { background: rgba(196,55,88,.65); }
     .settings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
     .settings-head h2 { margin: 0; font-size: 20px; letter-spacing: -.04em; }
     .settings-note { margin: 0 0 16px; color: #9298ad; font-size: 11px; line-height: 1.5; }
@@ -1309,7 +1324,10 @@
       </nav>
       <div class="shop-body">
         <p class="shop-message" id="shop-message" role="status" aria-live="polite"></p>
-        <label class="shop-hide-owned"><input id="shop-hide-owned" type="checkbox"> Hide owned items</label>
+        <div class="shop-tools">
+          <label class="shop-hide-owned"><input id="shop-hide-owned" type="checkbox"> Hide owned items</label>
+          <button class="shop-buy-all" id="shop-buy-all" type="button" title="Buys from the cheapest up while you have points. Does not spend rebirth tokens.">BUY ALL</button>
+        </div>
         <section class="shop-panel" id="shop-luck-panel" role="tabpanel" aria-labelledby="shop-luck-tab">
           <p class="shop-section-note">Luck perks are permanent. Buying a higher tier replaces your current luck perk.</p>
           <div class="shop-grid" id="luck-items"></div>
@@ -1363,6 +1381,11 @@
     </section>
   </div>
 
+  <div class="upgrade-toast" id="upgrade-toast" role="status" hidden>
+    <button class="upgrade-toast-open" id="upgrade-toast-open" type="button"><strong id="upgrade-toast-title"></strong><span id="upgrade-toast-text"></span></button>
+    <button class="upgrade-toast-close" id="upgrade-toast-close" type="button" aria-label="Dismiss">×</button>
+  </div>
+
   <div class="overlay rebirth-overlay" id="rebirth-overlay" hidden>
     <section class="settings-dialog rebirth-dialog" role="dialog" aria-modal="true" aria-labelledby="rebirth-dialog-title">
       <div class="settings-head">
@@ -1378,6 +1401,23 @@
       <div class="rebirth-dialog-actions">
         <button class="rebirth-cancel" id="rebirth-cancel" type="button">CANCEL</button>
         <button class="rebirth-button" id="rebirth-confirm" type="button">REBIRTH</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="overlay rebirth-overlay" id="confirm-overlay" hidden>
+    <section class="settings-dialog confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <div class="settings-head">
+        <h2 id="confirm-title"></h2>
+        <button class="shop-close" id="confirm-close" type="button" aria-label="Close window">×</button>
+      </div>
+      <div class="rebirth-changes" id="confirm-text">
+        <p><strong>You lose:</strong> <span id="confirm-lose"></span></p>
+        <p class="kept"><strong>You keep:</strong> <span id="confirm-keep"></span></p>
+      </div>
+      <div class="rebirth-dialog-actions">
+        <button class="rebirth-cancel" id="confirm-cancel" type="button">CANCEL</button>
+        <button class="confirm-danger" id="confirm-accept" type="button"></button>
       </div>
     </section>
   </div>
@@ -1657,6 +1697,9 @@
       let autoSpinLoopRunning = false;
       let autoSpinStoppedAt = 0;
       let rollInProgress = false;
+      const announcedUpgrades = new Set();
+      let upgradeToastTimer = null;
+      let upgradeToastTab = "luck";
       let resolveResultClosed = null;
       let indexMode = "collection";
       let indexFilteredEntries = [];
@@ -3010,6 +3053,7 @@
         }
         renderLevelProgress();
         renderWorldEvent();
+        updateUpgradeToast();
       }
 
       function getRebirthPointsMultiplier() {
@@ -3074,6 +3118,27 @@
           : "Resets points, rolls, level/XP, upgrades, badges, and play-time progress. Rebirth bonuses remain permanent.";
       }
 
+      let answerConfirm = null;
+
+      // Resolves to true only when the confirm button is pressed.
+      function askToConfirm({ title, lose, keep, confirmLabel }) {
+        const opener = document.activeElement;
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-lose").textContent = lose;
+        document.getElementById("confirm-keep").textContent = keep;
+        document.getElementById("confirm-accept").textContent = confirmLabel;
+        document.getElementById("confirm-overlay").hidden = false;
+        document.getElementById("confirm-cancel").focus();
+        return new Promise((resolve) => {
+          answerConfirm = (accepted) => {
+            answerConfirm = null;
+            document.getElementById("confirm-overlay").hidden = true;
+            if (opener) opener.focus();
+            resolve(accepted);
+          };
+        });
+      }
+
       function canRebirth() {
         return !rollButton.disabled && overlay.hidden && playerState.rebirths < MAX_REBIRTHS &&
           playerState.balance >= getRebirthCost(playerState.rebirths);
@@ -3126,11 +3191,24 @@
         renderIndex();
       }
 
-      function resetAllProgress() {
-        const loading = rollButton.textContent.startsWith("LOADING");
-        if ((!loading && rollButton.disabled) || !overlay.hidden || !shopOverlay.hidden) return;
-        if (!window.confirm("Reset all progress and rebirths? This permanently removes your points, upgrades, badges, play-time rewards, roll history, and found-word index.")) return;
-        if (!window.confirm("FINAL CONFIRMATION: Are you sure? You will start from 0 rebirths and cannot restore this progress.")) return;
+      async function resetAllProgress() {
+        if (answerConfirm) return;
+        stopAutoSpin();
+        const lose = "points, rebirths, tokens, all upgrades, badges, play-time rewards, roll history, and your word index.";
+        if (!await askToConfirm({
+          title: "Reset all progress?",
+          lose,
+          keep: "only your sound and display settings.",
+          confirmLabel: "RESET"
+        })) return;
+        if (!await askToConfirm({
+          title: "Are you really sure?",
+          lose,
+          keep: "nothing from this save. It cannot be restored unless you downloaded a backup.",
+          confirmLabel: "DELETE EVERYTHING"
+        })) return;
+        // A roll that is still running must finish first, so it cannot write to the new save.
+        while (rollInProgress) await waitDuringRoll(100);
 
         const progressKeys = [PLAYER_KEY, STORAGE_KEY, DISCOVERED_WORDS_KEY, WORD_STATS_KEY, BADGE_KEY, PLAYTIME_KEY];
         let previousValues = [];
@@ -3564,7 +3642,7 @@
       }
 
       function makeShopItem(item, category) {
-        const shopPrice = item.price * Math.pow(2, playerState.rebirths);
+        const shopPrice = getShopPrice(item);
         const card = document.createElement("article");
         card.className = "shop-item";
         if (item.highTier) card.classList.add("high-tier");
@@ -3736,7 +3814,87 @@
         setShopMessage(item.name + " is yours for good. It stays after every rebirth.", true);
       }
 
+      function getShopPrice(item) {
+        return item.price * Math.pow(2, playerState.rebirths);
+      }
+
+      // Upgrades that can be bought with the current points, cheapest first.
+      function getAffordablePointUpgrades() {
+        const candidates = [
+          { item: nextPerkForCategory("luck"), category: "luck" },
+          { item: nextPerkForCategory("speed"), category: "speed" },
+          { item: MULTI_UPGRADES.find((upgrade) => upgrade.rolls > playerState.maxRolls), category: "upgrade" },
+          ...HIGH_TIER_LUCK.map((item) => ({ item, category: "luck" })),
+          ...HIGH_TIER_SPEED.map((item) => ({ item, category: "speed" })),
+          ...SPECIAL_UPGRADES.map((item) => ({ item, category: "special" }))
+        ];
+        return candidates
+          .filter(({ item }) => item && !playerState.ownedPermanentUpgrades.includes(item.id) &&
+            getShopPrice(item) <= playerState.balance)
+          .sort((left, right) => left.item.price - right.item.price);
+      }
+
+      function buyAllUpgrades() {
+        const startingBalance = playerState.balance;
+        let bought = 0;
+        // Every purchase lowers the balance and can unlock the next tier, so the list is rebuilt each time.
+        for (let next = getAffordablePointUpgrades()[0]; next; next = getAffordablePointUpgrades()[0]) {
+          if (!purchaseItem(next.item, next.category, true)) break;
+          bought++;
+        }
+        if (!bought) return;
+        refreshAfterPurchase();
+        setShopMessage("Bought " + bought + (bought === 1 ? " upgrade" : " upgrades") + " for " +
+          formatPoints(startingBalance - playerState.balance) + ".", true);
+      }
+
+      function refreshAfterPurchase() {
+        savePlayerState();
+        renderStats();
+        renderActiveBuffs();
+        renderRollOptions();
+        renderShop();
+      }
+
+      function hideUpgradeToast() {
+        window.clearTimeout(upgradeToastTimer);
+        document.getElementById("upgrade-toast").hidden = true;
+      }
+
+      // Announces each upgrade once when it becomes affordable, and again only after it was out of reach.
+      function updateUpgradeToast() {
+        const tabs = { luck: "luck", speed: "speed", special: "special", upgrade: "upgrades" };
+        const affordable = [
+          ...getAffordablePointUpgrades().map(({ item, category }) => ({
+            item, tab: tabs[category], price: formatPoints(getShopPrice(item))
+          })),
+          ...REBIRTH_SHOP_ITEMS.filter((item) =>
+            !playerState.rebirthUpgrades.includes(item.id) && item.tokens <= getRebirthTokens()
+          ).map((item) => ({ item, tab: "rebirth", price: formatTokens(item.tokens) }))
+        ];
+        const affordableIds = new Set(affordable.map(({ item }) => item.id));
+        const fresh = affordable.filter(({ item }) => !announcedUpgrades.has(item.id));
+        announcedUpgrades.forEach((id) => { if (!affordableIds.has(id)) announcedUpgrades.delete(id); });
+        fresh.forEach(({ item }) => announcedUpgrades.add(item.id));
+        if (!affordable.length || !shopOverlay.hidden) {
+          hideUpgradeToast();
+          return;
+        }
+        if (!fresh.length) return;
+        const newest = fresh[fresh.length - 1];
+        upgradeToastTab = newest.tab;
+        document.getElementById("upgrade-toast-title").textContent = affordable.length === 1
+          ? "Upgrade available!"
+          : affordable.length + " upgrades available!";
+        document.getElementById("upgrade-toast-text").textContent = newest.item.name + " · " + newest.price + " · open shop";
+        document.getElementById("upgrade-toast").hidden = false;
+        window.clearTimeout(upgradeToastTimer);
+        upgradeToastTimer = window.setTimeout(hideUpgradeToast, 6000);
+      }
+
       function renderShop() {
+        const buyAllButton = document.getElementById("shop-buy-all");
+        buyAllButton.disabled = !getAffordablePointUpgrades().length;
         document.getElementById("rebirth-tokens").textContent = "You have " + formatTokens(getRebirthTokens());
         document.getElementById("shop-balance").textContent = formatPoints(playerState.balance);
         const hideOwned = document.getElementById("shop-hide-owned").checked;
@@ -3778,12 +3936,13 @@
         });
       }
 
-      function purchaseItem(item, category) {
-        const shopPrice = item.price * Math.pow(2, playerState.rebirths);
+      // With quiet set, the caller refreshes the page and shows the message.
+      function purchaseItem(item, category, quiet = false) {
+        const shopPrice = getShopPrice(item);
         const isPermanentUpgrade = item.highTier || category === "special";
         if (isPermanentUpgrade && playerState.ownedPermanentUpgrades.includes(item.id)) {
           setShopMessage("You already own " + item.name + ".", false);
-          return;
+          return false;
         }
         if (!isPermanentUpgrade && (category === "luck" || category === "speed")) {
           const nextPerk = nextPerkForCategory(category);
@@ -3791,18 +3950,18 @@
             setShopMessage(nextPerk
               ? "Buy " + nextPerk.name + " before moving on to a higher upgrade."
               : "You already own the highest upgrade in this category.", false);
-            return;
+            return false;
           }
         }
         if (shopPrice > playerState.balance) {
           setShopMessage("Not enough points!", false);
-          return;
+          return false;
         }
         if (category === "upgrade") {
           const nextUpgrade = MULTI_UPGRADES.find((upgrade) => upgrade.rolls > playerState.maxRolls);
           if (item !== nextUpgrade) {
             setShopMessage("Unlock the previous multi-roll upgrade first.", false);
-            return;
+            return false;
           }
         }
         playerState.balance -= shopPrice;
@@ -3810,11 +3969,8 @@
         else if (category === "luck") playerState.activeLuck = { id: item.id, name: item.name, multiplier: item.multiplier, tier: item.tier };
         else if (category === "speed") playerState.activeSpeed = { id: item.id, name: item.name, multiplier: item.multiplier, tier: item.tier };
         else playerState.maxRolls = item.rolls;
-        savePlayerState();
-        renderStats();
-        renderActiveBuffs();
-        renderRollOptions();
-        renderShop();
+        if (quiet) return true;
+        refreshAfterPurchase();
         const purchaseAnimation = item.id === "absolute-fortune"
           ? "purchase-absolute-fortune"
           : item.id === "absolute-speed" ? "purchase-absolute-speed"
@@ -3829,12 +3985,14 @@
           ? item.name + " unlocked!"
           : isPermanentUpgrade ? item.name + " permanently purchased. Its effects are now active."
           : item.name + " permanent perk unlocked!", true);
+        return true;
       }
 
       function openShop() {
         setShopMessage("", false);
         renderShop();
         shopOverlay.hidden = false;
+        hideUpgradeToast();
         document.getElementById("shop-close").focus();
       }
 
@@ -4272,6 +4430,13 @@
         document.getElementById("index-my-rolls").focus();
       });
       document.getElementById("rebirth-button").addEventListener("click", openRebirthDialog);
+      document.getElementById("confirm-accept").addEventListener("click", () => answerConfirm?.(true));
+      ["confirm-cancel", "confirm-close"].forEach((id) => {
+        document.getElementById(id).addEventListener("click", () => answerConfirm?.(false));
+      });
+      document.getElementById("confirm-overlay").addEventListener("click", (event) => {
+        if (event.target.id === "confirm-overlay") answerConfirm?.(false);
+      });
       document.getElementById("rebirth-confirm").addEventListener("click", performRebirth);
       document.getElementById("rebirth-cancel").addEventListener("click", closeRebirthDialog);
       document.getElementById("rebirth-close").addEventListener("click", closeRebirthDialog);
@@ -4339,6 +4504,12 @@
       document.getElementById("reset-progress-open").addEventListener("click", resetAllProgress);
       document.getElementById("shop-close").addEventListener("click", closeShop);
       document.getElementById("shop-hide-owned").addEventListener("change", renderShop);
+      document.getElementById("shop-buy-all").addEventListener("click", buyAllUpgrades);
+      document.getElementById("upgrade-toast-close").addEventListener("click", hideUpgradeToast);
+      document.getElementById("upgrade-toast-open").addEventListener("click", () => {
+        openShop();
+        selectShopCategory(upgradeToastTab);
+      });
       shopOverlay.addEventListener("click", (event) => { if (event.target === shopOverlay) closeShop(); });
       document.getElementById("shop-luck-tab").addEventListener("click", () => selectShopCategory("luck"));
       document.getElementById("shop-speed-tab").addEventListener("click", () => selectShopCategory("speed"));
@@ -4353,7 +4524,8 @@
       document.getElementById("x-close").addEventListener("click", closeResult);
       overlay.addEventListener("click", (event) => { if (event.target === overlay) closeResult(); });
       document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !document.getElementById("rebirth-overlay").hidden) closeRebirthDialog();
+        if (event.key === "Escape" && answerConfirm) answerConfirm(false);
+        else if (event.key === "Escape" && !document.getElementById("rebirth-overlay").hidden) closeRebirthDialog();
         else if (event.key === "Escape" && !shopOverlay.hidden) closeShop();
         else if (event.key === "Escape" && !document.getElementById("auto-settings-overlay").hidden) closeAutoSettings();
         else if (event.key === "Escape" && !document.getElementById("backup-overlay").hidden) {
@@ -4370,8 +4542,14 @@
           event.target.click();
         }
       });
-      clearButton.addEventListener("click", () => {
-        if (!rolls.length || !window.confirm("Clear saved roll history? Your points, upgrades, and found words will remain.")) return;
+      clearButton.addEventListener("click", async () => {
+        if (!rolls.length || answerConfirm) return;
+        if (!await askToConfirm({
+          title: "Clear roll history?",
+          lose: "the list of your past rolls.",
+          keep: "points, rebirths, upgrades, badges, and your word index with its roll counts.",
+          confirmLabel: "CLEAR HISTORY"
+        })) return;
         archiveAndClearRolls();
         renderHistory();
         if (!document.getElementById("index-panel").hidden) renderIndex();
