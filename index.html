@@ -561,6 +561,22 @@
     .shop-buy-all { min-height: 36px; padding: 0 15px; border: 1px solid rgba(143,230,174,.5); border-radius: 9px; background: rgba(143,230,174,.16); color: #c9f8d9; cursor: pointer; font-size: 11px; font-weight: 850; }
     .shop-buy-all:hover:not(:disabled) { background: rgba(143,230,174,.28); }
     .shop-buy-all:disabled { cursor: default; opacity: .45; }
+    /* Fixed, so offers never move the page. The offer is centred; a running deal shrinks into the corner. */
+    .devil-deal { position: fixed; z-index: 7; inset: 0; width: min(460px,calc(100vw - 32px)); height: fit-content; margin: auto; padding: 28px; text-align: center; border: 1px solid rgba(255,72,72,.6); border-radius: 14px; background: radial-gradient(ellipse at 50% 0%,rgba(170,24,34,.5),transparent 70%),#1a0c11; box-shadow: 0 0 60px rgba(255,50,50,.4),0 0 0 100vmax rgba(8,2,4,.45),0 20px 60px rgba(0,0,0,.7); color: #f3d6d6; font-size: 20px; animation: shop-enter .24s ease-out; }
+    .devil-deal h3 { margin: 0 0 16px; color: #ff9a8f; font-size: 24px; }
+    .devil-deal p { margin: 0 0 4px; font-weight: 750; }
+    .devil-good { color: #8fe6ae; }
+    .devil-bad { color: #ff9aa5; }
+    .devil-deal small { display: block; margin: 14px 0 18px; color: #c9adb1; font-size: 13px; }
+    .devil-actions { display: flex; gap: 12px; }
+    .devil-actions button { flex: 1; min-height: 52px; border: 1px solid rgba(255,255,255,.16); border-radius: 9px; background: rgba(255,255,255,.05); color: #d9c6c9; cursor: pointer; font-size: 14px; font-weight: 850; }
+    .devil-actions .devil-accept { border-color: rgba(255,90,90,.7); background: rgba(190,30,45,.6); color: #fff; }
+    .devil-actions button:hover { filter: brightness(1.25); }
+    .devil-deal.active { inset: auto 16px 92px auto; width: auto; margin: 0; padding: 9px 12px; box-shadow: 0 0 26px rgba(255,50,50,.22),0 12px 34px rgba(0,0,0,.55); text-align: left; }
+    .devil-deal.active h3 { margin: 0; font-size: 12px; }
+    .devil-deal.active p { display: inline; margin-right: 8px; font-size: 11px; }
+    .devil-deal.active small { margin: 3px 0 0; font-size: 10px; }
+    .devil-deal.active .devil-actions { display: none; }
     .upgrade-toast { position: fixed; z-index: 11; top: 80px; right: 16px; display: flex; align-items: stretch; width: min(290px,calc(100vw - 32px)); overflow: hidden; border: 1px solid rgba(143,230,174,.55); border-radius: 13px; background: #14231f; box-shadow: 0 10px 34px rgba(0,0,0,.5); animation: upgrade-toast-in .25s ease-out; }
     @keyframes upgrade-toast-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
     .upgrade-toast-open { flex: 1; min-width: 0; padding: 12px 4px 12px 14px; border: 0; background: transparent; color: #d9e6e0; cursor: pointer; font-size: 11px; line-height: 1.5; text-align: left; }
@@ -1025,7 +1041,7 @@
       .music-controls { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 9px; }
       .music-volume { gap: 6px; }
       .music-volume input { width: 78px; }
-      .sfx-controls { width: 100%; justify-content: space-between; }
+      .sfx-controls { width: 100%; flex-wrap: wrap; justify-content: space-between; }
       .performance-mode { flex: 1 0 100%; }
       .sfx-volume { gap: 6px; }
       .sfx-volume input { width: 78px; }
@@ -1381,6 +1397,17 @@
     </section>
   </div>
 
+  <section class="devil-deal" id="devil-deal" aria-label="Devil deal" hidden>
+    <h3 id="devil-title"></h3>
+    <p class="devil-good" id="devil-good"></p>
+    <p class="devil-bad" id="devil-bad"></p>
+    <small id="devil-time"></small>
+    <div class="devil-actions">
+      <button id="devil-decline" type="button">NO THANKS</button>
+      <button class="devil-accept" id="devil-accept" type="button">TAKE DEAL</button>
+    </div>
+  </section>
+
   <div class="upgrade-toast" id="upgrade-toast" role="status" hidden>
     <button class="upgrade-toast-open" id="upgrade-toast-open" type="button"><strong id="upgrade-toast-title"></strong><span id="upgrade-toast-text"></span></button>
     <button class="upgrade-toast-close" id="upgrade-toast-close" type="button" aria-label="Dismiss">×</button>
@@ -1635,6 +1662,17 @@
         { id: "rebirth-twin-dice", name: "Twin Dice", tokens: 7, extraRolls: 2, tier: 13, glow: true },
         { id: "rebirth-double-points", name: "Double Points", tokens: 8, pointsMultiplier: 2, tier: 14, glow: true }
       ];
+      const DEVIL_DEAL_MS = 3 * 60 * 1000;
+      const DEVIL_OFFER_SECONDS = 60;
+      // Offered after a level-up. Every deal gives something and takes something.
+      const DEVIL_DEALS = [
+        { id: "fast-hands", name: "Fast Hands", rollSpeedMultiplier: 2, pointsMultiplier: 0.8 },
+        { id: "hell-rush", name: "Hell Rush", rollSpeedMultiplier: 3, pointsMultiplier: 0.6 },
+        { id: "blood-money", name: "Blood Money", pointsMultiplier: 2, rollSpeedMultiplier: 0.6 },
+        { id: "cursed-coin", name: "Cursed Coin", pointsMultiplier: 1.8, luckMultiplier: 0.6 },
+        { id: "loaded-dice", name: "Loaded Dice", luckMultiplier: 2.5, pointsMultiplier: 0.6 },
+        { id: "soul-tax", name: "Soul Tax", pointsMultiplier: 1.5, rollSpeedMultiplier: 1.5, balanceCost: 0.2 }
+      ];
       const WORLD_EVENTS = [
         { id: "lucky-breeze", name: "Lucky Breeze", rarity: "Common", durationMs: 60000, effects: { luckMultiplier: 1.25, rollSpeedMultiplier: 1, pointsMultiplier: 1, extraRolls: 0 } },
         { id: "rapid-winds", name: "Rapid Winds", rarity: "Common", durationMs: 60000, effects: { luckMultiplier: 1, rollSpeedMultiplier: 1.25, pointsMultiplier: 1, extraRolls: 0 } },
@@ -1697,6 +1735,7 @@
       let autoSpinLoopRunning = false;
       let autoSpinStoppedAt = 0;
       let rollInProgress = false;
+      let devilOffer = null;
       const announcedUpgrades = new Set();
       let upgradeToastTimer = null;
       let upgradeToastTab = "luck";
@@ -2126,6 +2165,8 @@
           rebirths: 0,
           ownedPermanentUpgrades: [],
           rebirthUpgrades: [],
+          devilDeal: null,
+          lastDealLevel: 1,
           activeLuck: null,
           activeSpeed: null,
           playLuckBuff: null,
@@ -2187,6 +2228,14 @@
             rebirths: Number.isSafeInteger(saved.rebirths) && saved.rebirths >= 0
               ? Math.min(saved.rebirths, MAX_REBIRTHS)
               : 0,
+            devilDeal: saved.devilDeal && DEVIL_DEALS.some((deal) => deal.id === saved.devilDeal.id) &&
+              saved.devilDeal.endsAt > Date.now() && saved.devilDeal.endsAt <= Date.now() + DEVIL_DEAL_MS
+              ? { id: saved.devilDeal.id, endsAt: saved.devilDeal.endsAt }
+              : null,
+            // Saves from before devil deals start from their current level.
+            lastDealLevel: Number.isSafeInteger(saved.lastDealLevel) && saved.lastDealLevel >= 1
+              ? saved.lastDealLevel
+              : getLevelProgress(Number.isFinite(saved.xp) ? saved.xp : 0).level,
             rebirthUpgrades: Array.isArray(saved.rebirthUpgrades)
               ? REBIRTH_SHOP_ITEMS.filter((item) => saved.rebirthUpgrades.includes(item.id)).map((item) => item.id)
               : [],
@@ -3054,6 +3103,7 @@
         renderLevelProgress();
         renderWorldEvent();
         updateUpgradeToast();
+        updateDevilDeal();
       }
 
       function getRebirthPointsMultiplier() {
@@ -3173,6 +3223,7 @@
         playerState = defaultPlayerState();
         playerState.rebirths = nextRebirthCount;
         playerState.rebirthUpgrades = keptRebirthUpgrades;
+        devilOffer = null;
         const headStart = ownedRebirthItems().find((item) => item.headStart);
         if (headStart && nextRebirthCount < MAX_REBIRTHS) {
           playerState.balance = Math.floor(getRebirthCost(nextRebirthCount) * headStart.headStart);
@@ -3279,7 +3330,8 @@
         const { level } = getLevelProgress(playerState.xp);
         const basePoints = pointsForRarity(rarity);
         const levelBonusPoints = (level - 1) * 2;
-        const permanentPointsMultiplier = getPermanentUpgradeEffects().pointsMultiplier * getRebirthPointsMultiplier();
+        const permanentPointsMultiplier = getPermanentUpgradeEffects().pointsMultiplier *
+          getRebirthPointsMultiplier() * getDevilDealEffects().pointsMultiplier;
         const adjustedPoints = ((basePoints + levelBonusPoints) * eventPointsMultiplier + badgePoints) *
           permanentPointsMultiplier + playerState.pointRemainder;
         const earnedPoints = Math.floor(adjustedPoints);
@@ -3389,8 +3441,7 @@
           const temporary = playerState.playLuckBuff && playerState.playLuckBuff.endsAt > Date.now()
             ? playerState.playLuckBuff.multiplier
             : 1;
-          if (purchased === 1 && highTier === 1 && permanentPlay === 1 && temporary === 1) return null;
-          return { multiplier: purchased * highTier * permanentPlay * temporary };
+          return { multiplier: purchased * highTier * permanentPlay * temporary * getDevilDealEffects().luckMultiplier };
         }
         if (key === "activeSpeed") {
           const purchased = playerState.activeSpeed ? playerState.activeSpeed.multiplier : 1;
@@ -3398,10 +3449,89 @@
           const temporary = playerState.playSpeedBuff && playerState.playSpeedBuff.endsAt > Date.now()
             ? playerState.playSpeedBuff.multiplier
             : 1;
-          if (purchased === 1 && highTier === 1 && temporary === 1) return null;
-          return { multiplier: purchased * highTier * temporary };
+          return { multiplier: purchased * highTier * temporary * getDevilDealEffects().rollSpeedMultiplier };
         }
         return playerState[key];
+      }
+
+      function getActiveDevilDeal() {
+        const active = playerState.devilDeal;
+        return active && active.endsAt > Date.now() ? DEVIL_DEALS.find((deal) => deal.id === active.id) : null;
+      }
+
+      function getDevilDealEffects() {
+        return { luckMultiplier: 1, rollSpeedMultiplier: 1, pointsMultiplier: 1, ...getActiveDevilDeal() };
+      }
+
+      // One deal at a time: a level gained during a deal brings the next offer when that deal ends.
+      function updateDevilDeal() {
+        const level = getLevelProgress(playerState.xp).level;
+        const active = getActiveDevilDeal();
+        if (playerState.devilDeal && !active) {
+          playerState.devilDeal = null;
+          savePlayerState();
+        }
+        if (devilOffer && devilOffer.secondsLeft <= 0) {
+          declineDevilDeal();
+          return;
+        }
+        if (!active && !devilOffer && level > playerState.lastDealLevel) {
+          devilOffer = {
+            deal: DEVIL_DEALS[Math.floor(Math.random() * DEVIL_DEALS.length)],
+            secondsLeft: DEVIL_OFFER_SECONDS,
+            shownAt: Date.now()
+          };
+        }
+        renderDevilDeal(active);
+      }
+
+      function renderDevilDeal(active) {
+        const panel = document.getElementById("devil-deal");
+        const deal = active || (devilOffer && devilOffer.deal);
+        panel.hidden = !deal;
+        if (!deal) return;
+        const good = [];
+        const bad = [];
+        [["pointsMultiplier", "Points"], ["rollSpeedMultiplier", "Roll Speed"], ["luckMultiplier", "Luck"]].forEach(([key, label]) => {
+          if (deal[key]) (deal[key] > 1 ? good : bad).push(formatMultiplier(deal[key]) + " " + label);
+        });
+        if (deal.balanceCost && !active) bad.push("Pay " + deal.balanceCost * 100 + "% of your points now");
+        panel.classList.toggle("active", Boolean(active));
+        document.getElementById("devil-title").textContent = "😈 " + (active ? deal.name : "Devil deal: " + deal.name);
+        document.getElementById("devil-good").textContent = good.join(" · ");
+        document.getElementById("devil-bad").textContent = bad.join(" · ");
+        document.getElementById("devil-time").textContent = active
+          ? formatCountdown(playerState.devilDeal.endsAt - Date.now()) + " left"
+          : "Lasts 3 minutes, no way back. Offer ends in " + formatCountdown(devilOffer.secondsLeft * 1000) + ".";
+      }
+
+      function tickDevilDeal() {
+        // The offer only runs out while the player can see it.
+        if (devilOffer && !document.hidden && shopOverlay.hidden) devilOffer.secondsLeft--;
+        updateDevilDeal();
+      }
+
+      // The offer appears mid-screen, so a click meant for something else must not answer it.
+      function isDevilOfferReady() {
+        return devilOffer && Date.now() - devilOffer.shownAt > 700;
+      }
+
+      function acceptDevilDeal() {
+        if (!isDevilOfferReady()) return;
+        const { deal } = devilOffer;
+        devilOffer = null;
+        if (deal.balanceCost) playerState.balance -= Math.floor(playerState.balance * deal.balanceCost);
+        playerState.devilDeal = { id: deal.id, endsAt: Date.now() + DEVIL_DEAL_MS };
+        playerState.lastDealLevel = getLevelProgress(playerState.xp).level;
+        savePlayerState();
+        renderStats();
+      }
+
+      function declineDevilDeal() {
+        devilOffer = null;
+        playerState.lastDealLevel = getLevelProgress(playerState.xp).level;
+        savePlayerState();
+        updateDevilDeal();
       }
 
       function getPermanentUpgradeEffects() {
@@ -3456,9 +3586,10 @@
         const level = getLevelProgress(playerState.xp).level;
         const levelBonusPoints = (level - 1) * 2;
         const effectLabels = [];
-        const totalLuck = purchasedLuck * effects.luckMultiplier;
-        const totalSpeed = purchasedSpeed * effects.rollSpeedMultiplier;
-        const totalPoints = permanent.pointsMultiplier * getRebirthPointsMultiplier() * effects.pointsMultiplier;
+        const deal = getDevilDealEffects();
+        const totalLuck = purchasedLuck * effects.luckMultiplier * deal.luckMultiplier;
+        const totalSpeed = purchasedSpeed * effects.rollSpeedMultiplier * deal.rollSpeedMultiplier;
+        const totalPoints = permanent.pointsMultiplier * getRebirthPointsMultiplier() * effects.pointsMultiplier * deal.pointsMultiplier;
         const totalExtraRolls = permanent.extraRolls + effects.extraRolls;
         if (totalLuck > 1) {
           effectLabels.push("LUCK " + formatMultiplier(totalLuck) + (purchasedLuck > 1 ? " (event " + formatMultiplier(effects.luckMultiplier) + ")" : ""));
@@ -4505,6 +4636,10 @@
       document.getElementById("shop-close").addEventListener("click", closeShop);
       document.getElementById("shop-hide-owned").addEventListener("change", renderShop);
       document.getElementById("shop-buy-all").addEventListener("click", buyAllUpgrades);
+      document.getElementById("devil-accept").addEventListener("click", acceptDevilDeal);
+      document.getElementById("devil-decline").addEventListener("click", () => {
+        if (isDevilOfferReady()) declineDevilDeal();
+      });
       document.getElementById("upgrade-toast-close").addEventListener("click", hideUpgradeToast);
       document.getElementById("upgrade-toast-open").addEventListener("click", () => {
         openShop();
@@ -4574,6 +4709,7 @@
         }
       }, 1000);
       window.setInterval(updateLocalWorldEvent, 1000);
+      window.setInterval(tickDevilDeal, 1000);
     })();
   </script>
 </body>
