@@ -1351,14 +1351,14 @@
           <div class="rebirth-mechanic" id="three-letter-mechanic" aria-live="polite">
             <span class="rebirth-mechanic-icon" aria-hidden="true">3</span>
             <span class="rebirth-mechanic-copy">
-              <strong id="three-letter-mechanic-title">NEW LETTER MECHANIC · UNLOCKS AT 5 REBIRTHS</strong>
+              <strong id="three-letter-mechanic-title">NEW 3-LETTER MECHANIC · UNLOCKS AT 15 REBIRTHS</strong>
               <span id="three-letter-mechanic-description">Then each roll has a 50% chance to use a three-letter result.</span>
             </span>
           </div>
           <div class="rebirth-mechanic five-letter-mechanic" id="five-letter-mechanic" aria-live="polite">
             <span class="rebirth-mechanic-icon" aria-hidden="true">5</span>
             <span class="rebirth-mechanic-copy">
-              <strong id="five-letter-mechanic-title">NEW 5-LETTER MECHANIC · UNLOCKS AT 13 REBIRTHS</strong>
+              <strong id="five-letter-mechanic-title">NEW 5-LETTER MECHANIC · UNLOCKS AT 25 REBIRTHS</strong>
               <span id="five-letter-mechanic-description">Then 80% of rolls use five letters; remaining rolls keep the existing 50/50 three-/four-letter split.</span>
             </span>
           </div>
@@ -1645,6 +1645,7 @@
       const PLAYTIME_KEY = "wordroll.playtime.v1";
       const BADGE_KEY = "wordroll.badges.v1";
       const WORLD_EVENT_CYCLE_MS = 2 * 60 * 1000;
+      const WORLD_EVENT_UNLOCK_REBIRTHS = 5;
       const EXPECTED_SEQUENCE_COUNT = 26 ** 4;
       const EXPECTED_TRIPLE_SEQUENCE_COUNT = 26 ** 3;
       const EXPECTED_FIVE_SEQUENCE_COUNT = 30000;
@@ -1659,19 +1660,20 @@
       ];
       const REBIRTH_POINTS_MULTIPLIER = 2.5;
       const MAX_REBIRTHS = 50;
-      const TRIPLE_LETTER_UNLOCK_REBIRTHS = 5;
-      const FIVE_LETTER_UNLOCK_REBIRTHS = 13;
+      const TRIPLE_LETTER_UNLOCK_REBIRTHS = 15;
+      const FIVE_LETTER_UNLOCK_REBIRTHS = 35;
+      const DEVIL_DEAL_UNLOCK_REBIRTHS = 25;
       const RARE_DROP_MIN_POINTS = 3;
       const AUTO_SPIN_UNLOCK_ROLLS = 500;
       const SECRET_WORDS = new Set([
         "spin", "roll", "xdxd", "tung", "lgbt", "chuj", "cwel",
         "puh", "dupa", "cipa", "dima", "fiat", "dolba", "kutas",
-        "bytom", "kakol", "nitka", "romek",
-        "vip", "huj", "sex", "bro", "zzz", "doi", "cbf", "mtx", "ril", "boi",
+        "bytom", "kakol", "nitka", "romek", "bigos",
+        "vip", "huj", "sex", "bro", "zzz", "doi", "cbf", "mtx", "ril", "boi","mog",
         "cock", "mrau", "blob", "meow", "fapu", "chil", "aaaa"
       ]);
       const FOUNDER_WORDS = new Set(["word", "abc", "start"]);
-      const FIVE_LETTER_SECRET_WORDS = ["dolba", "kutas", "bytom", "kakol", "nitka", "romek"];
+      const FIVE_LETTER_SECRET_WORDS = ["dolba", "kutas", "bytom", "kakol", "nitka", "romek", "bigos"];
       const RARITY_ORDER = { common: 1, uncommon: 2, rare: 3, legendary: 4, unreal: 5, secret: 6, founder: 7 };
       const ROLL_OPTIONS = [1, 2, 3, 5, 10, 15, 20, 25];
       const PLAYTIME_REWARDS = [
@@ -1786,14 +1788,14 @@
       ];
       const DEVIL_DEAL_MS = 3 * 60 * 1000;
       const DEVIL_OFFER_SECONDS = 60;
-      // Offered after a level-up. Every deal gives something and takes something.
+      // Offered after a rebirth once unlocked. Every deal gives something and takes something.
       const DEVIL_DEALS = [
         { id: "fast-hands", name: "Fast Hands", rollSpeedMultiplier: 2, pointsMultiplier: 0.8 },
         { id: "hell-rush", name: "Hell Rush", rollSpeedMultiplier: 3, pointsMultiplier: 0.6 },
         { id: "blood-money", name: "Blood Money", pointsMultiplier: 2, rollSpeedMultiplier: 0.6 },
         { id: "cursed-coin", name: "Cursed Coin", pointsMultiplier: 1.8, luckMultiplier: 0.6 },
         { id: "loaded-dice", name: "Loaded Dice", luckMultiplier: 2.5, pointsMultiplier: 0.6 },
-        { id: "soul-tax", name: "Soul Tax", pointsMultiplier: 1.5, rollSpeedMultiplier: 1.5, balanceCost: 0.2 }
+        { id: "soul-tax", name: "Soul Tax", pointsMultiplier: 1.5, rollSpeedMultiplier: 1.5, balanceCost: 0.5 }
       ];
       const WORLD_EVENTS = [
         { id: "lucky-breeze", name: "Lucky Breeze", rarity: "Common", durationMs: 60000, effects: { luckMultiplier: 1.25, rollSpeedMultiplier: 1, pointsMultiplier: 1, extraRolls: 0 } },
@@ -1805,10 +1807,10 @@
         { id: "fortune-storm", name: "Fortune Storm", rarity: "Rare", durationMs: 30000, effects: { luckMultiplier: 4, rollSpeedMultiplier: 1, pointsMultiplier: 2, extraRolls: 0 } },
         { id: "multiverse-rift", name: "Multiverse Rift", rarity: "Rare", durationMs: 30000, effects: { luckMultiplier: 1, rollSpeedMultiplier: 1, pointsMultiplier: 1, extraRolls: 3 } },
         { id: "overdrive", name: "Overdrive", rarity: "Rare", durationMs: 30000, effects: { luckMultiplier: 5, rollSpeedMultiplier: 2, pointsMultiplier: 1, extraRolls: 0 } },
-        { id: "gods-blessing", name: "GOD'S BLESSING", rarity: "Exceptional", durationMs: 15000, effects: { luckMultiplier: 200, rollSpeedMultiplier: 3, pointsMultiplier: 1, extraRolls: 0 } },
-        { id: "reality-collapse", name: "REALITY COLLAPSE", rarity: "Exceptional", durationMs: 15000, effects: { luckMultiplier: 50, rollSpeedMultiplier: 5, pointsMultiplier: 1, extraRolls: 5 } },
-        { id: "infinite-fortune", name: "INFINITE FORTUNE", rarity: "Exceptional", durationMs: 15000, effects: { luckMultiplier: 150, rollSpeedMultiplier: 1, pointsMultiplier: 2, extraRolls: 0 } },
-        { id: "timeless-eternity", name: "TIMELESS ETERNITY", rarity: "Exceptional", durationMs: 15000, effects: { luckMultiplier: 3, rollSpeedMultiplier: 10, pointsMultiplier: 1, extraRolls: 3 } }
+        { id: "gods-blessing", name: "GOD'S BLESSING", rarity: "Exceptional", durationMs: 10000, effects: { luckMultiplier: 200, rollSpeedMultiplier: 3, pointsMultiplier: 1, extraRolls: 0 } },
+        { id: "reality-collapse", name: "REALITY COLLAPSE", rarity: "Exceptional", durationMs: 15000, effects: { luckMultiplier: 15, rollSpeedMultiplier: 2, pointsMultiplier: 1, extraRolls: 3 } },
+        { id: "infinite-fortune", name: "INFINITE FORTUNE", rarity: "Exceptional", durationMs: 15000, effects: { luckMultiplier: 15, rollSpeedMultiplier: 1.5, pointsMultiplier: 2, extraRolls: 0 } },
+        { id: "timeless-eternity", name: "TIMELESS ETERNITY", rarity: "Exceptional", durationMs: 15000, effects: { luckMultiplier: 3, rollSpeedMultiplier: 5, pointsMultiplier: 1.5, extraRolls: 3 } }
       ];
       const alphabet = "abcdefghijklmnopqrstuvwxyz";
       const tiles = Array.from(document.querySelectorAll("[data-letter]"));
@@ -2290,7 +2292,6 @@
           ownedPermanentUpgrades: [],
           rebirthUpgrades: [],
           devilDeals: [],
-          lastDealLevel: 1,
           activeLuck: null,
           activeSpeed: null,
           playLuckBuff: null,
@@ -2359,10 +2360,6 @@
                 ? [{ id: deal.id, endsAt: active.endsAt }]
                 : [];
             }),
-            // Saves from before devil deals start from their current level.
-            lastDealLevel: Number.isSafeInteger(saved.lastDealLevel) && saved.lastDealLevel >= 1
-              ? saved.lastDealLevel
-              : getLevelProgress(Number.isFinite(saved.xp) ? saved.xp : 0).level,
             rebirthUpgrades: Array.isArray(saved.rebirthUpgrades)
               ? REBIRTH_SHOP_ITEMS.filter((item) => saved.rebirthUpgrades.includes(item.id)).map((item) => item.id)
               : [],
@@ -2422,6 +2419,11 @@
       function loadWorldEventState() {
         const now = Date.now();
         const initialState = { nextCheckAt: now + WORLD_EVENT_CYCLE_MS, activeEvent: null };
+        if (!areWorldEventsUnlocked()) {
+          const lockedState = { nextCheckAt: null, activeEvent: null };
+          saveWorldEventState(lockedState);
+          return lockedState;
+        }
         try {
           const saved = JSON.parse(localStorage.getItem(WORLD_EVENT_KEY) || "null");
           if (!saved || typeof saved !== "object") {
@@ -2906,8 +2908,18 @@
 
       function readyRewardCount() {
         return PLAYTIME_REWARDS.filter((reward) =>
-          !playtimeState.claimed[reward.id] && playtimeState.seconds >= reward.seconds
+          !playtimeState.claimed[reward.id] &&
+          playtimeState.seconds >= reward.seconds &&
+          (!isWorldEventReward(reward.id) || areWorldEventsUnlocked())
         ).length;
+      }
+
+      function areWorldEventsUnlocked() {
+        return playerState.rebirths >= WORLD_EVENT_UNLOCK_REBIRTHS;
+      }
+
+      function isWorldEventReward(id) {
+        return id === "10-minute" || id === "hour";
       }
 
       // Multiplies the current balance; the minimum keeps the reward useful with few points.
@@ -2932,21 +2944,24 @@
         const rows = PLAYTIME_REWARDS.map((reward) => {
           const row = document.createElement("article");
           const claimed = playtimeState.claimed[reward.id] === true;
-          const ready = !claimed && playtimeState.seconds >= reward.seconds;
+          const eventLocked = isWorldEventReward(reward.id) && !areWorldEventsUnlocked();
+          const ready = !claimed && playtimeState.seconds >= reward.seconds && !eventLocked;
           row.className = "playtime-reward" + (claimed ? " claimed" : ready ? " ready" : "");
           const time = document.createElement("span");
           time.className = "playtime-time";
           time.textContent = formatPlaytime(reward.seconds);
           const description = document.createElement("span");
           description.className = "playtime-description";
-          description.textContent = reward.balanceMultiplier
+          description.textContent = eventLocked
+            ? reward.description + " · Unlocks after " + WORLD_EVENT_UNLOCK_REBIRTHS + " rebirths"
+            : reward.balanceMultiplier
             ? "×" + reward.balanceMultiplier + " your points" + (claimed ? "" : " (+" + formatPoints(getPlaytimePoints(reward)) + " now)")
             : reward.description;
           const button = document.createElement("button");
           button.type = "button";
           button.className = "playtime-claim";
           button.disabled = claimed || !ready;
-          button.textContent = claimed ? "CLAIMED" : ready ? "CLAIM" : "LOCKED";
+          button.textContent = claimed ? "CLAIMED" : eventLocked ? "REBIRTH " + WORLD_EVENT_UNLOCK_REBIRTHS : ready ? "CLAIM" : "LOCKED";
           button.addEventListener("click", () => claimPlaytimeReward(reward.id));
           row.append(time, description, button);
           return row;
@@ -2962,6 +2977,7 @@
       }
 
       function activateClaimedWorldEvent(eventDefinition, extraMs = 0) {
+        if (!areWorldEventsUnlocked()) return;
         const now = Date.now();
         const durationMs = (eventDefinition.durationMs + extraMs);
         worldEventState.activeEvent = {
@@ -2977,7 +2993,8 @@
 
       function claimPlaytimeReward(id) {
         const reward = PLAYTIME_REWARDS.find((item) => item.id === id);
-        if (!reward || playtimeState.claimed[id] || playtimeState.seconds < reward.seconds) return;
+        if (!reward || playtimeState.claimed[id] || playtimeState.seconds < reward.seconds ||
+            (isWorldEventReward(id) && !areWorldEventsUnlocked())) return;
         playtimeState.claimed[id] = true;
 
         if (id === "1-minute") {
@@ -3297,7 +3314,8 @@
           : "NEW 5-LETTER MECHANIC · UNLOCKS AT " + FIVE_LETTER_UNLOCK_REBIRTHS + " REBIRTHS";
         document.getElementById("five-letter-mechanic-description").textContent = fiveLetterMechanic
           ? "80% five letters; the remaining 20% split evenly between three and four letters (10% each)."
-          : "At 13 rebirths, 80% of rolls use five letters; remaining rolls keep the existing 50/50 three-/four-letter split.";
+          : "At " + FIVE_LETTER_UNLOCK_REBIRTHS +
+            " rebirths, 80% of rolls use five letters; remaining rolls keep the existing 50/50 three-/four-letter split.";
         document.getElementById("roll-length-indicator").textContent = fiveLetterMechanic
           ? "80% chance · 5 letters"
           : tripleLettersUnlocked ? "50% chance · 3 letters" : "4 letter roll";
@@ -3372,6 +3390,12 @@
         playerState.rebirths = nextRebirthCount;
         playerState.rebirthUpgrades = keptRebirthUpgrades;
         devilOffer = null;
+        if (nextRebirthCount === WORLD_EVENT_UNLOCK_REBIRTHS) {
+          worldEventState.nextCheckAt = Date.now() + WORLD_EVENT_CYCLE_MS;
+          worldEventState.activeEvent = null;
+          saveWorldEventState(worldEventState);
+        }
+        offerDevilDealAfterRebirth();
         const headStart = ownedRebirthItems().find((item) => item.headStart);
         if (headStart && nextRebirthCount < MAX_REBIRTHS) {
           playerState.balance = Math.floor(getRebirthCost(nextRebirthCount) * headStart.headStart);
@@ -3387,6 +3411,7 @@
         renderRollOptions();
         renderShop();
         renderPlaytimeRewards();
+        renderStats();
         renderIndex();
       }
 
@@ -3618,7 +3643,6 @@
 
       // Different deals stack. A running deal is not offered again until it ends.
       function updateDevilDeal() {
-        const level = getLevelProgress(playerState.xp).level;
         const active = getActiveDevilDeals();
         if (playerState.devilDeals.length !== active.length) {
           playerState.devilDeals = active.map(({ id, endsAt }) => ({ id, endsAt }));
@@ -3628,15 +3652,19 @@
           declineDevilDeal();
           return;
         }
-        const available = DEVIL_DEALS.filter((deal) => !active.some(({ id }) => id === deal.id));
-        if (!devilOffer && available.length && level > playerState.lastDealLevel) {
-          devilOffer = {
-            deal: available[Math.floor(Math.random() * available.length)],
-            secondsLeft: DEVIL_OFFER_SECONDS,
-            shownAt: Date.now()
-          };
-        }
         renderDevilDeals(active);
+      }
+
+      function offerDevilDealAfterRebirth() {
+        if (playerState.rebirths < DEVIL_DEAL_UNLOCK_REBIRTHS) return;
+        const activeIds = new Set(getActiveDevilDeals().map(({ id }) => id));
+        const available = DEVIL_DEALS.filter((deal) => !activeIds.has(deal.id));
+        if (!available.length) return;
+        devilOffer = {
+          deal: available[Math.floor(Math.random() * available.length)],
+          secondsLeft: DEVIL_OFFER_SECONDS,
+          shownAt: Date.now()
+        };
       }
 
       function describeDevilDeal(deal) {
@@ -3693,14 +3721,12 @@
         devilOffer = null;
         if (deal.balanceCost) playerState.balance -= Math.floor(playerState.balance * deal.balanceCost);
         playerState.devilDeals.push({ id: deal.id, endsAt: Date.now() + DEVIL_DEAL_MS });
-        playerState.lastDealLevel = getLevelProgress(playerState.xp).level;
         savePlayerState();
         renderStats();
       }
 
       function declineDevilDeal() {
         devilOffer = null;
-        playerState.lastDealLevel = getLevelProgress(playerState.xp).level;
         savePlayerState();
         updateDevilDeal();
       }
@@ -3723,6 +3749,7 @@
       }
 
       function getCurrentWorldEvent() {
+        if (!areWorldEventsUnlocked()) return null;
         if (!worldEventState || !worldEventState.activeEvent) return null;
         const event = worldEventState.activeEvent;
         const now = getWorldClockNow();
@@ -3784,6 +3811,8 @@
       function renderWorldEvent() {
         const panel = document.getElementById("world-event-panel");
         const timer = document.getElementById("world-event-timer");
+        const clockLabel = document.querySelector(".world-event-clock-label");
+        const clockFoot = document.querySelector(".world-event-clock-foot");
         const name = document.getElementById("world-event-name");
         const kicker = document.getElementById("world-event-kicker");
         const message = document.getElementById("world-event-message");
@@ -3792,6 +3821,21 @@
         panel.removeAttribute("data-rarity");
 
         const now = getWorldClockNow();
+        if (!areWorldEventsUnlocked()) {
+          timer.textContent = "LOCKED";
+          clockLabel.textContent = "WORLD EVENTS";
+          clockFoot.textContent = "Unlocks at " + WORLD_EVENT_UNLOCK_REBIRTHS + " rebirths";
+          setWorldEventClasses(null);
+          kicker.textContent = "YOUR LOCAL WORLD EVENT";
+          name.textContent = "EVENTS LOCKED";
+          message.textContent = "World events unlock after " + WORLD_EVENT_UNLOCK_REBIRTHS +
+            " rebirths. The event timer will start when unlocked.";
+          rarityBadge.hidden = true;
+          effectsContainer.replaceChildren();
+          return;
+        }
+        clockLabel.textContent = "NEXT LOCAL CHECK";
+        clockFoot.textContent = "Every two minutes";
         timer.textContent = formatCountdown(worldEventState.nextCheckAt - now);
         const event = getCurrentWorldEvent();
         if (!event) {
@@ -3826,6 +3870,7 @@
       }
 
       function advanceLocalWorldEvent(now) {
+        if (!areWorldEventsUnlocked()) return;
         let changed = false;
         if (worldEventState.activeEvent && worldEventState.activeEvent.endsAt <= now) {
           worldEventState.activeEvent = null;
